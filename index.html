@@ -126,9 +126,102 @@
     .qr-card-show {
       animation: modalPopScale 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+
+    /* =========================================================
+       全覽模式 (Overview Mode) vs 簡報模式 (Presentation Mode)
+       ========================================================= */
+    /* 全覽模式：依據區塊做出明確視覺區隔 */
+    body.overview-mode .slide-section {
+      position: relative;
+      border-top: 1px solid rgba(56, 189, 248, 0.14);
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+    body.overview-mode .slide-section[data-slide-band="alt"] {
+      background: linear-gradient(180deg, rgba(10, 24, 46, 0.65) 0%, rgba(5, 13, 26, 0.35) 100%);
+    }
+    body.overview-mode .slide-section[data-slide-band="base"] {
+      background: linear-gradient(180deg, rgba(5, 13, 26, 0.2) 0%, rgba(8, 19, 38, 0.5) 100%);
+    }
+    body.overview-mode .slide-section::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(88%, 72rem);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.35), rgba(52, 211, 153, 0.3), transparent);
+      pointer-events: none;
+    }
+    body.overview-mode #hero.slide-section {
+      border-top: none;
+    }
+    body.overview-mode #hero.slide-section::before {
+      display: none;
+    }
+    .present-from-btn {
+      display: inline-flex;
+    }
+    body.presentation-mode .present-from-btn {
+      display: none !important;
+    }
+
+    /* 簡報模式：單一區塊聚焦舞台 */
+    body.presentation-mode {
+      background: radial-gradient(circle at 50% 18%, #0b1c36 0%, #030812 72%);
+      padding-bottom: 5.5rem;
+    }
+    body.presentation-mode .overview-only {
+      display: none !important;
+    }
+    body.presentation-mode .slide-section {
+      display: none !important;
+    }
+    body.presentation-mode .slide-section.slide-active {
+      display: block !important;
+      max-width: 80rem;
+      margin: 1rem auto 0;
+      padding: 2rem 1.75rem !important;
+      min-height: calc(100vh - 10.5rem);
+      border-radius: 1.75rem;
+      background: linear-gradient(160deg, rgba(12, 26, 49, 0.88) 0%, rgba(6, 15, 30, 0.94) 100%);
+      border: 1px solid rgba(0, 229, 255, 0.32);
+      box-shadow: 0 24px 70px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(56, 189, 248, 0.12) inset;
+      animation: slideStageIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    body.presentation-mode #hero.slide-section.slide-active {
+      display: flex !important;
+      align-items: center;
+    }
+    @keyframes slideStageIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (min-width: 640px) {
+      body.presentation-mode .slide-section.slide-active {
+        padding: 2.5rem 2.5rem !important;
+      }
+    }
+
+    /* 簡報模式頂部狀態標籤 */
+    .mode-pill-active-overview {
+      background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+      color: #020617;
+      box-shadow: 0 2px 10px rgba(6, 182, 212, 0.35);
+    }
+    .mode-pill-active-presentation {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #020617;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+    }
+    .nav-link-active {
+      color: #22d3ee !important;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+    }
   </style>
 </head>
-<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+<body class="overview-mode antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
 
   <!-- Top Scroll Progress Bar -->
   <div class="fixed top-0 left-0 w-full h-1 z-50 bg-slate-900/80">
@@ -158,16 +251,23 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- 評委掃碼 Pop-up 觸發按鈕 -->
-        <button id="btn-open-qr" type="button" title="開啟掃描 QR Code " class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 text-xs font-extrabold hover:brightness-110 transition shadow-md shadow-amber-500/20">
-          <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
-          <span>掃描QR Code</span>
-        </button>
+        <!-- 全覽模式 / 簡報模式 切換器 -->
+        <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-900/90 border border-slate-700/80" role="group" aria-label="檢視模式切換">
+          <button id="btn-mode-overview" type="button" class="mode-pill-active-overview inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition" title="全覽模式：垂直捲動瀏覽所有區塊">
+            <i data-lucide="layout-list" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">全覽</span>
+          </button>
+          <button id="btn-mode-presentation" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition" title="簡報模式：逐區塊單頁聚焦簡報 (快捷鍵 P)">
+            <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">簡報</span>
+          </button>
+        </div>
 
-        <a href="#block-simulator" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/30 transition">
-          <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
-          <span>互動模擬</span>
-        </a>
+        <!-- 評委掃碼 Pop-up 觸發按鈕 -->
+        <button id="btn-open-qr" type="button" title="開啟掃描 QR Code" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 text-xs font-extrabold hover:brightness-110 transition shadow-md shadow-amber-500/20">
+          <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">掃描QR Code</span>
+        </button>
 
         <button id="btn-mobile-menu" type="button" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-white/10" aria-label="開啟選單">
           <i data-lucide="menu" class="w-5 h-5"></i>
@@ -195,7 +295,7 @@
   </div>
 
   <!-- HERO SECTION -->
-  <section id="hero" class="relative min-h-[86vh] flex items-center pt-8 pb-16 overflow-hidden">
+  <section id="hero" data-slide-index="0" data-slide-short="封面" data-slide-title="封面總覽與核心指標" data-slide-band="base" class="slide-section relative min-h-[86vh] flex items-center pt-8 pb-16 overflow-hidden">
     <!-- Animated Wind Particle Canvas -->
     <canvas id="wind-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-60"></canvas>
     <!-- Ambient radial glow -->
@@ -227,7 +327,11 @@
               <i data-lucide="play-circle" class="w-4 h-4"></i>
               <span>體驗即時功率模擬</span>
             </a>
-            <button id="btn-hero-qr" type="button" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 font-semibold text-sm hover:bg-amber-500/25 transition">
+            <button id="btn-hero-present" type="button" class="overview-only inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 font-semibold text-sm hover:bg-amber-500/25 transition">
+              <i data-lucide="presentation" class="w-4 h-4"></i>
+              <span>進入簡報模式</span>
+            </button>
+            <button id="btn-hero-qr" type="button" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 font-semibold text-sm hover:bg-slate-700/80 transition">
               <i data-lucide="qr-code" class="w-4 h-4"></i>
               <span>顯示QR Code</span>
             </button>
@@ -353,9 +457,9 @@
   </section>
 
   <!-- BLOCK 1: RESEARCH BACKGROUND & STUDY SITE -->
-  <section id="block-site" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6">
+  <section id="block-site" data-slide-index="1" data-slide-short="01 場域" data-slide-title="研究動機與臺中港觀測場域" data-slide-band="alt" class="slide-section py-16 sm:py-20 px-4 sm:px-6"><div class="max-w-7xl mx-auto">
     <div class="reveal mb-10">
-      <div class="text-xs font-bold tracking-widest uppercase text-cyan-400 mb-2">Focus Block 01</div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-[11px] font-bold tracking-widest uppercase text-cyan-300">Focus Block 01</span><button type="button" class="present-from-btn items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[11px] font-semibold hover:bg-amber-500/25 transition" data-jump-slide="1"><i data-lucide="play" class="w-3 h-3"></i><span>以此區塊簡報</span></button></div>
       <h2 class="text-2xl sm:text-3xl font-extrabold text-white">研究動機與臺中港觀測場域</h2>
       <p class="text-slate-400 mt-2 max-w-3xl text-sm sm:text-base">
         離岸風機的「裝置容量」僅代表額定輸出上限，實際發電量高度取決於場域風速與運轉門檻。本研究以臺中港浮標觀測站 2024 至 2025 年海氣象實測資料為核心，評估 8 MW 代表性風機的實質發電效益。
@@ -431,12 +535,12 @@
         </ul>
       </div>
     </div>
-  </section>
+  </div></section>
 
   <!-- BLOCK 2: POWER MODEL & INTERACTIVE SIMULATOR -->
-  <section id="block-simulator" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6">
+  <section id="block-simulator" data-slide-index="2" data-slide-short="02 模型" data-slide-title="風力發電功率模型與互動模擬" data-slide-band="base" class="slide-section py-16 sm:py-20 px-4 sm:px-6"><div class="max-w-7xl mx-auto">
     <div class="reveal mb-10">
-      <div class="text-xs font-bold tracking-widest uppercase text-cyan-400 mb-2">Focus Block 02</div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-[11px] font-bold tracking-widest uppercase text-cyan-300">Focus Block 02</span><button type="button" class="present-from-btn items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[11px] font-semibold hover:bg-amber-500/25 transition" data-jump-slide="2"><i data-lucide="play" class="w-3 h-3"></i><span>以此區塊簡報</span></button></div>
       <h2 class="text-2xl sm:text-3xl font-extrabold text-white">風力發電功率模型</h2>
       <p class="text-slate-400 mt-2 max-w-3xl text-sm sm:text-base">
         功率與風速呈<strong class="text-cyan-300">三次方正比</strong>（V³）。可拖動下方風速與功率係數滑桿，即時觀察 8 MW 風機的切入停機（&lt; 5 m/s）、功率爬升與 8 MW 額定上限限制。
@@ -553,13 +657,13 @@
         </div>
       </div>
     </div>
-  </section>
+  </div></section>
 
   <!-- BLOCK 3: MONTHLY WIND & GENERATION ANALYSIS -->
-  <section id="block-monthly" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6">
+  <section id="block-monthly" data-slide-index="3" data-slide-short="03 月發電" data-slide-title="臺中港風況與 8 MW 單機月發電量" data-slide-band="alt" class="slide-section py-16 sm:py-20 px-4 sm:px-6"><div class="max-w-7xl mx-auto">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
       <div>
-        <div class="text-xs font-bold tracking-widest uppercase text-cyan-400 mb-2">Focus Block 03</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-[11px] font-bold tracking-widest uppercase text-cyan-300">Focus Block 03</span><button type="button" class="present-from-btn items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[11px] font-semibold hover:bg-amber-500/25 transition" data-jump-slide="3"><i data-lucide="play" class="w-3 h-3"></i><span>以此區塊簡報</span></button></div>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">臺中港風況與 8 MW 單機月發電量</h2>
         <p class="text-slate-400 mt-2 max-w-2xl text-sm sm:text-base">
           採用 C<sub>p</sub> = 0.4 與排除風速低於 5 m/s 條件計算。10 至隔年 2 月合計貢獻全年超過八成發電量，呈現顯著「冬強夏弱」特徵。
@@ -604,13 +708,13 @@
         </div>
       </div>
     </div>
-  </section>
+  </div></section>
 
   <!-- BLOCK 4: CP SENSITIVITY ANALYSIS -->
-  <section id="block-cp" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6">
+  <section id="block-cp" data-slide-index="4" data-slide-short="04 Cp" data-slide-title="功率係數 Cp 敏感度分析" data-slide-band="base" class="slide-section py-16 sm:py-20 px-4 sm:px-6"><div class="max-w-7xl mx-auto">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
       <div class="lg:col-span-5 space-y-5 reveal">
-        <div class="text-xs font-bold tracking-widest uppercase text-cyan-400 mb-2">Focus Block 04</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-[11px] font-bold tracking-widest uppercase text-cyan-300">Focus Block 04</span><button type="button" class="present-from-btn items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[11px] font-semibold hover:bg-amber-500/25 transition" data-jump-slide="4"><i data-lucide="play" class="w-3 h-3"></i><span>以此區塊簡報</span></button></div>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">功率係數 C<sub>p</sub> 敏感度分析</h2>
         <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
           功率係數 C<sub>p</sub> 代表葉輪從風能中擷取功率的轉換比例。本研究於 <strong class="text-white">0.30 至 0.50</strong> 理論參考區間進行敏感度測試，並採用中間值 <strong class="text-cyan-300">C<sub>p</sub> = 0.40</strong> 作為基準估算參數。
@@ -644,12 +748,12 @@
         </div>
       </div>
     </div>
-  </section>
+  </div></section>
 
   <!-- BLOCK 5: 3M VS 90M HEIGHT COMPARISON & LIMITATIONS -->
-  <section id="block-height" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6">
+  <section id="block-height" data-slide-index="5" data-slide-short="05 高度" data-slide-title="3m 浮標 vs 90m 輪轂高度比較與限制" data-slide-band="alt" class="slide-section py-16 sm:py-20 px-4 sm:px-6"><div class="max-w-7xl mx-auto">
     <div class="reveal mb-10">
-      <div class="text-xs font-bold tracking-widest uppercase text-cyan-400 mb-2">Focus Block 05</div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-[11px] font-bold tracking-widest uppercase text-cyan-300">Focus Block 05</span><button type="button" class="present-from-btn items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[11px] font-semibold hover:bg-amber-500/25 transition" data-jump-slide="5"><i data-lucide="play" class="w-3 h-3"></i><span>以此區塊簡報</span></button></div>
       <h2 class="text-2xl sm:text-3xl font-extrabold text-white">3m 浮標 vs 90m 輪轂高度比較與研究限制</h2>
       <p class="text-slate-400 mt-2 max-w-3xl text-sm sm:text-base">
         浮標站觀測高度僅 3 公尺，而 8 MW 離岸風機實際輪轂高度約 90 公尺。本研究進一步引入 AI 輔助估算之 90 公尺月均風速進行情境對比，檢視觀測高度落差對發電評估的影響。
@@ -709,12 +813,12 @@
         </div>
       </div>
     </div>
-  </section>
+  </div></section>
 
   <!-- BLOCK 6: CONCLUSION, FUTURE WORK & TEAM -->
-  <section id="block-conclusion" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-800/80">
+  <section id="block-conclusion" data-slide-index="6" data-slide-short="06 結論" data-slide-title="結論、未來方向與研究團隊" data-slide-band="base" class="slide-section py-16 sm:py-20 px-4 sm:px-6"><div class="max-w-7xl mx-auto">
     <div class="reveal mb-10">
-      <div class="text-xs font-bold tracking-widest uppercase text-cyan-400 mb-2">Focus Block 06</div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-[11px] font-bold tracking-widest uppercase text-cyan-300">Focus Block 06</span><button type="button" class="present-from-btn items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[11px] font-semibold hover:bg-amber-500/25 transition" data-jump-slide="6"><i data-lucide="play" class="w-3 h-3"></i><span>以此區塊簡報</span></button></div>
       <h2 class="text-2xl sm:text-3xl font-extrabold text-white">結論與未來研究方向</h2>
     </div>
 
@@ -768,7 +872,38 @@
         </ol>
       </div>
     </footer>
-  </section>
+  </div></section>
+
+  <!-- =========================================================
+       簡報模式底部控制列 (Presentation Mode Dock)
+       ========================================================= -->
+  <div id="presentation-dock" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-4xl">
+    <div class="glass-card rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 border border-amber-400/35 shadow-2xl flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <button id="btn-prev-slide" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-200 text-xs font-semibold hover:border-cyan-400/50 hover:text-cyan-200 disabled:opacity-35 disabled:pointer-events-none transition" title="上一頁 (←)">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">上一頁</span>
+        </button>
+        <button id="btn-next-slide" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-cyan-500 text-slate-950 text-xs font-extrabold hover:brightness-110 disabled:opacity-35 disabled:pointer-events-none transition" title="下一頁 (→)">
+          <span class="hidden sm:inline">下一頁</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="slide-dots-container" class="flex items-center gap-1 overflow-x-auto py-0.5"></div>
+
+      <div class="flex items-center gap-1.5">
+        <span id="slide-counter-label" class="hidden md:inline-block text-xs font-mono font-bold text-amber-300 px-2">01 / 07</span>
+        <button id="btn-fullscreen" type="button" class="p-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 hover:text-white transition" title="切換全螢幕">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-exit-presentation" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold hover:bg-amber-500/30 transition" title="返回全覽模式 (P)">
+          <i data-lucide="layout-list" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">返回全覽</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- =========================================================
        評委掃碼 Pop-up Window (QR Code Modal)
@@ -1086,7 +1221,7 @@
     const ctxMonthly = document.getElementById('chart-monthly');
     let monthlyChart = null;
     if (ctxMonthly) {
-      monthlyChart = new Chart(ctxMonthly, {
+      monthlyChart = window.__monthlyChart = new Chart(ctxMonthly, {
         type: 'bar',
         data: {
           labels: months,
@@ -1147,7 +1282,7 @@
     if (ctxCp) {
       const cpLabels = ['0.30', '0.32', '0.34', '0.36', '0.38', '0.40', '0.42', '0.44', '0.46', '0.48', '0.50'];
       const cpValues = [1923, 2051, 2179, 2307, 2436, 2564, 2692, 2820, 2948, 3076, 3205];
-      new Chart(ctxCp, {
+      window.__cpChart = new Chart(ctxCp, {
         type: 'line',
         data: {
           labels: cpLabels,
@@ -1181,7 +1316,7 @@
     if (ctxHeight) {
       const wind3m = [10.20, 9.31, 8.40, 5.96, 5.72, 5.22, 5.48, 4.77, 4.17, 9.33, 11.85, 10.81];
       const wind90m = [12.00, 12.00, 7.00, 7.00, 7.00, 5.25, 5.25, 5.25, 9.00, 12.00, 12.00, 12.00];
-      new Chart(ctxHeight, {
+      window.__heightChart = new Chart(ctxHeight, {
         type: 'bar',
         data: {
           labels: months,
@@ -1213,6 +1348,235 @@
         }
       });
     }
+
+    // =========================================================
+    // 全覽模式 (Overview) vs 簡報模式 (Presentation) 切換與區塊控制
+    // =========================================================
+    (function initViewModeController() {
+      const slides = Array.from(document.querySelectorAll('.slide-section'));
+      const btnOverview = document.getElementById('btn-mode-overview');
+      const btnPresentation = document.getElementById('btn-mode-presentation');
+      const btnHeroPresent = document.getElementById('btn-hero-present');
+      const btnExitPres = document.getElementById('btn-exit-presentation');
+      const dock = document.getElementById('presentation-dock');
+      const dotsContainer = document.getElementById('slide-dots-container');
+      const btnPrev = document.getElementById('btn-prev-slide');
+      const btnNext = document.getElementById('btn-next-slide');
+      const counterLabel = document.getElementById('slide-counter-label');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const progressBar = document.getElementById('scroll-progress');
+      const navLinks = Array.from(document.querySelectorAll('header nav a.nav-link'));
+      const mobileLinks = Array.from(document.querySelectorAll('.mobile-nav-link'));
+
+      let mode = 'overview'; // 'overview' | 'presentation'
+      let currentSlide = 0;
+
+      // 建立底部簡報區塊切換按鈕
+      slides.forEach((sec, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap';
+        dot.textContent = sec.dataset.slideShort || `0${idx}`;
+        dot.title = sec.dataset.slideTitle || `第 ${idx + 1} 頁`;
+        dot.addEventListener('click', () => goToSlide(idx));
+        dotsContainer.appendChild(dot);
+      });
+
+      function updateNavHighlight(activeId) {
+        navLinks.forEach((a) => {
+          const hrefId = (a.getAttribute('href') || '').replace('#', '');
+          if (hrefId === activeId) {
+            a.classList.add('nav-link-active');
+          } else {
+            a.classList.remove('nav-link-active');
+          }
+        });
+      }
+
+      function revealSlideContent(sec) {
+        sec.querySelectorAll('.reveal').forEach((el) => {
+          el.classList.add('visible');
+        });
+        sec.querySelectorAll('.count-up').forEach((el) => {
+          if (!el.dataset.animated && typeof animateCount === 'function') {
+            animateCount(el);
+          }
+        });
+        // 確保 Chart.js 在顯示後重新計算尺寸
+        requestAnimationFrame(() => {
+          [window.__monthlyChart, window.__cpChart, window.__heightChart].forEach((ch) => {
+            if (ch && typeof ch.resize === 'function') ch.resize();
+          });
+        });
+      }
+
+      function renderSlideState() {
+        slides.forEach((sec, idx) => {
+          if (idx === currentSlide) {
+            sec.classList.add('slide-active');
+            revealSlideContent(sec);
+          } else {
+            sec.classList.remove('slide-active');
+          }
+        });
+
+        const activeSec = slides[currentSlide];
+        if (activeSec) {
+          updateNavHighlight(activeSec.id);
+        }
+
+        // 更新進度條
+        if (progressBar && mode === 'presentation') {
+          const pct = ((currentSlide + 1) / slides.length) * 100;
+          progressBar.style.width = pct.toFixed(1) + '%';
+        }
+
+        // 更新底部 Dock
+        if (counterLabel) {
+          const num = String(currentSlide + 1).padStart(2, '0');
+          const tot = String(slides.length).padStart(2, '0');
+          counterLabel.textContent = `${num} / ${tot}`;
+        }
+        if (btnPrev) btnPrev.disabled = currentSlide === 0;
+        if (btnNext) btnNext.disabled = currentSlide === slides.length - 1;
+
+        Array.from(dotsContainer.children).forEach((dot, idx) => {
+          if (idx === currentSlide) {
+            dot.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-amber-400 text-slate-950 transition whitespace-nowrap shadow';
+          } else {
+            dot.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-white/10 transition whitespace-nowrap';
+          }
+        });
+      }
+
+      function goToSlide(idx) {
+        currentSlide = Math.max(0, Math.min(slides.length - 1, idx));
+        renderSlideContent(slides[currentSlide]);
+        renderSlideState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function detectVisibleSlideIndex() {
+        const mid = window.scrollY + window.innerHeight * 0.35;
+        let bestIdx = 0;
+        slides.forEach((sec, idx) => {
+          if (sec.offsetTop <= mid) bestIdx = idx;
+        });
+        return bestIdx;
+      }
+
+      function setMode(nextMode, targetIndex) {
+        mode = nextMode;
+        if (mode === 'presentation') {
+          currentSlide = typeof targetIndex === 'number' ? targetIndex : detectVisibleSlideIndex();
+          document.body.classList.remove('overview-mode');
+          document.body.classList.add('presentation-mode');
+          dock.classList.remove('hidden');
+
+          btnPresentation.classList.add('mode-pill-active-presentation');
+          btnPresentation.classList.remove('text-slate-300');
+          btnOverview.classList.remove('mode-pill-active-overview');
+          btnOverview.classList.add('text-slate-300');
+
+          renderSlideState();
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        } else {
+          const returnSec = slides[currentSlide];
+          document.body.classList.remove('presentation-mode');
+          document.body.classList.add('overview-mode');
+          dock.classList.add('hidden');
+
+          btnOverview.classList.add('mode-pill-active-overview');
+          btnOverview.classList.remove('text-slate-300');
+          btnPresentation.classList.remove('mode-pill-active-presentation');
+          btnPresentation.classList.add('text-slate-300');
+
+          slides.forEach((sec) => sec.classList.remove('slide-active'));
+
+          requestAnimationFrame(() => {
+            [window.__monthlyChart, window.__cpChart, window.__heightChart].forEach((ch) => {
+              if (ch && typeof ch.resize === 'function') ch.resize();
+            });
+            if (returnSec) {
+              returnSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        }
+      }
+
+      // 按鈕事件綁定
+      if (btnOverview) btnOverview.addEventListener('click', () => setMode('overview'));
+      if (btnPresentation) btnPresentation.addEventListener('click', () => setMode('presentation'));
+      if (btnHeroPresent) btnHeroPresent.addEventListener('click', () => setMode('presentation', 0));
+      if (btnExitPres) btnExitPres.addEventListener('click', () => setMode('overview'));
+      if (btnPrev) btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
+      if (btnNext) btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+      // 各區塊「以此區塊簡報」按鈕
+      document.querySelectorAll('.present-from-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.jumpSlide || '0', 10);
+          setMode('presentation', idx);
+        });
+      });
+
+      // 導覽列連結：在簡報模式下直接切換投影片
+      [...navLinks, ...mobileLinks, document.querySelector('header nav a[href="#hero"]')].forEach((link) => {
+        if (!link) return;
+        link.addEventListener('click', (e) => {
+          if (mode === 'presentation') {
+            const targetId = (link.getAttribute('href') || '').replace('#', '');
+            const idx = slides.findIndex((s) => s.id === targetId);
+            if (idx !== -1) {
+              e.preventDefault();
+              goToSlide(idx);
+            }
+          }
+        });
+      });
+
+      // 全覽模式 ScrollSpy 高亮目前區塊
+      window.addEventListener('scroll', () => {
+        if (mode !== 'overview') return;
+        const idx = detectVisibleSlideIndex();
+        if (slides[idx]) updateNavHighlight(slides[idx].id);
+      }, { passive: true });
+
+      // 全螢幕切換
+      if (btnFullscreen) {
+        btnFullscreen.addEventListener('click', () => {
+          try {
+            if (!document.fullscreenElement) {
+              document.documentElement.requestFullscreen();
+            } else {
+              document.exitFullscreen();
+            }
+          } catch (_) {}
+        });
+      }
+
+      // 鍵盤快捷鍵：P 切換模式；簡報模式下左右鍵換頁
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        const modalOpen = qrBackdrop && !qrBackdrop.classList.contains('hidden');
+        if (modalOpen) return;
+
+        if (e.key === 'p' || e.key === 'P') {
+          setMode(mode === 'overview' ? 'presentation' : 'overview');
+          return;
+        }
+        if (mode === 'presentation') {
+          if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+            e.preventDefault();
+            goToSlide(currentSlide + 1);
+          } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            goToSlide(currentSlide - 1);
+          }
+        }
+      });
+    })();
   </script>
 </body>
 </html>
