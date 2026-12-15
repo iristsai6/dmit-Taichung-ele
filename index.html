@@ -917,13 +917,12 @@
 
       <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold mb-3">
         <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-        <span>評審委員即時互動掃碼區</span>
+        <span>即時互動掃碼區</span>
       </div>
 
       <h3 id="qr-modal-title" class="text-xl font-extrabold text-white mb-1.5">台中港離岸風電發電效率評估</h3>
       <p class="text-xs sm:text-sm text-slate-300 mb-5">請使用手機相機掃描下方 QR Code，即可同步操作功率模擬器與互動分析圖表</p>
 
-      <!-- 純白高對比底板，確保手機相機秒掃不反光 -->
       <div class="inline-flex flex-col items-center justify-center bg-white p-3.5 rounded-2xl border-4 border-cyan-400 shadow-lg shadow-cyan-500/20 mb-5">
         <img id="qr-code-img" alt="簡報互動網頁 QR Code" width="210" height="210" class="block w-[210px] h-[210px]" />
       </div>
@@ -935,7 +934,7 @@
           複製網址
         </button>
       </div>
-      <p class="text-[11px] text-slate-400">可直接在上方修改網址並按 Enter 更新 QR Code｜按 ESC 或點擊背景關閉</p>
+      <p class="text-[11px] text-slate-400">｜按 x 或點擊背景關閉</p>
     </div>
   </div>
 
@@ -1451,7 +1450,7 @@
 
       function goToSlide(idx) {
         currentSlide = Math.max(0, Math.min(slides.length - 1, idx));
-        renderSlideContent(slides[currentSlide]);
+        revealSlideContent(slides[currentSlide]);
         renderSlideState();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
