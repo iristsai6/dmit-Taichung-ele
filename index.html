@@ -238,7 +238,7 @@
       border: 1px solid var(--amber-border);
     }
 
-    /* 團隊資訊卡 */
+    /* 團隊與學號標籤 */
     .team-box {
       margin-top: 1rem;
       background-color: #0b1730;
@@ -251,6 +251,33 @@
 
     .team-box strong {
       color: var(--cyan);
+    }
+
+    .member-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+
+    .member-badge {
+      background-color: #091326;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .ref-list {
+      padding-left: 1.35rem;
+      color: var(--text-sub);
+      font-size: 0.86rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
     }
 
     /* 第1頁：風機主視覺 */
@@ -529,7 +556,7 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
-      width: min(94vw, 860px);
+      width: min(94vw, 900px);
       background-color: rgba(8, 17, 36, 0.97);
       border: 1px solid var(--card-border);
       border-radius: 999px;
@@ -597,7 +624,7 @@
     </div>
     <div class="header-controls">
       <button id="toggleModeBtn" class="mode-btn" type="button">全覽模式</button>
-      <div id="slideCounter" class="slide-counter">1 / 8</div>
+      <div id="slideCounter" class="slide-counter">1 / 9</div>
     </div>
   </header>
 
@@ -643,7 +670,7 @@
           </div>
 
           <div class="team-box">
-            <div><strong>國立高雄科技大學 海事資訊科技系</strong>｜115學年實務專題報告（115年12月）</div>
+            <div><strong>國立高雄科技大學 海事資訊科技系</strong>｜115學年實務專題報告（中華民國 115 年 12 月）</div>
             <div style="margin-top:0.25rem;"><strong>指導教授：</strong>陳昭銘 教授</div>
             <div style="margin-top:0.2rem;"><strong>專題組員：</strong>陳意欣、黃薏庭、徐詩雅、尤姵瑄、蔡异堤、吳宣縈</div>
           </div>
@@ -777,7 +804,7 @@
       </div>
 
       <div class="card">
-        <h3 style="font-size:1rem; color:#38bdf8; margin-bottom:0.5rem;">1 至 12 月單機發電量明細（黃底標示為夏季低風速低谷月份）</h3>
+        <h3 style="font-size:1rem; color:#38bdf8; margin-bottom:0.5rem;">1 至 12 月單機發電量明細（黃字標示為夏季低風速低谷月份）</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -985,34 +1012,37 @@
         </div>
       </div>
     </section>
-  </main>
- <section>
-      <footer class="glass-card rounded-2xl p-6 text-xs text-slate-400 space-y-4 reveal">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
-        <div>
-          <div class="text-sm font-bold text-white">國立高雄科技大學海事資訊科技系｜115 學年實務專題報告</div>
-          <div class="mt-1">指導教授：陳昭銘｜中華民國 115 年 12 月</div>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-slate-200">C112181102 陳意欣</span>
-          <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-slate-200">C112181103 黃薏庭</span>
-          <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-slate-200">C112181116 徐詩雅</span>
-          <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-slate-200">C112181132 尤姵瑄</span>
-          <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-slate-200">C112181144 蔡异堤</span>
-          <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-slate-200">C112181149 吳宣縈</span>
+
+    <!-- 9. 研究團隊與參考文獻 -->
+    <section class="slide" data-title="9. 團隊文獻">
+      <span class="sec-tag">09 / RESEARCH TEAM & REFERENCES</span>
+      <h2>專題研究團隊與參考文獻</h2>
+      <p class="sec-desc">國立高雄科技大學海事資訊科技系 115 學年實務專題報告（中華民國 115 年 12 月）：</p>
+
+      <div class="card" style="margin-bottom:1.15rem;">
+        <div style="font-size:1rem; font-weight:800; color:#ffffff;">國立高雄科技大學 海事資訊科技系｜115 學年實務專題報告</div>
+        <div style="font-size:0.88rem; color:#38bdf8; margin-top:0.25rem; font-weight:600;">指導教授：陳昭銘 教授</div>
+        <div class="member-badges">
+          <span class="member-badge">C112181102 陳意欣</span>
+          <span class="member-badge">C112181103 黃薏庭</span>
+          <span class="member-badge">C112181116 徐詩雅</span>
+          <span class="member-badge">C112181132 尤姵瑄</span>
+          <span class="member-badge">C112181144 蔡异堤</span>
+          <span class="member-badge">C112181149 吳宣縈</span>
         </div>
       </div>
-      <div>
-        <div class="font-semibold text-slate-300 mb-1.5">參考文獻</div>
-        <ol class="space-y-1 list-decimal list-inside">
-          <li>經濟部能源署，2026，《114 年度全國電力資源供需報告》</li>
-          <li>財團法人台灣綜合研究院，〈離岸風電裝置容量大躍進，台灣去年新增規模首度高居全球第一〉，淨零知識庫</li>
-          <li>交通部中央氣象局，2006，《氣候宣導系列合輯》，交通部中央氣象局</li>
-          <li>陳昭銘，2006，〈氣候變異〉，《氣象與工程系列叢書》，謝信良主編，財團法人中興工程科技研究發展基金會發行</li>
+
+      <div class="card">
+        <h3 style="font-size:1rem; color:#38bdf8; margin-bottom:0.45rem;">參考文獻（References）</h3>
+        <ol class="ref-list">
+          <li>經濟部能源署，2026，《114 年度全國電力資源供需報告》。</li>
+          <li>財團法人台灣綜合研究院，〈離岸風電裝置容量大躍進，台灣去年新增規模首度高居全球第一〉，淨零知識庫。</li>
+          <li>交通部中央氣象局，2006，《氣候宣導系列合輯》，交通部中央氣象局。</li>
+          <li>陳昭銘，2006，〈氣候變異〉，《氣象與工程系列叢書》，謝信良主編，財團法人中興工程科技研究發展基金會發行。</li>
         </ol>
       </div>
-    </footer>
-  </section>
+    </section>
+  </main>
 
   <!-- 底部浮動評審導覽列 -->
   <nav class="bottom-nav" aria-label="簡報章節導覽">
@@ -1078,7 +1108,7 @@
 
     const RHO = 1.225;
     const RADIUS = 81;
-    const AREA = Math.PI * RADIUS * RADIUS; // ~20611.99 m²
+    const AREA = Math.PI * RADIUS * RADIUS;
     let windSpeed = 9.3;
     let angle = 0;
 
