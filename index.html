@@ -1,2022 +1,1136 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" class="dark">
+<html lang="zh-Hant" class="dark" style="color-scheme: dark;">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
   <title>台中港離岸風電發電效率評估｜畢業專題評審簡報</title>
-  <!-- Google Fonts: Noto Sans TC & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans TC"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            abyss: '#060d1f',
-            deepsea: '#0b1936',
-            cybercyan: '#00f0ff',
-            elecblue: '#3b82f6',
-            aiamber: '#f59e0b',
-          },
-          boxShadow: {
-            'cyan-glow': '0 0 20px rgba(0, 240, 255, 0.28)',
-            'amber-glow': '0 0 18px rgba(245, 158, 11, 0.35)',
-          }
-        }
-      }
-    }
-  </script>
-
   <style>
     :root {
-      --bg-start: #060d1f;
-      --bg-end: #0b1936;
-      --cyan: #00f0ff;
-      --blue: #3b82f6;
+      color-scheme: dark;
+      --bg-deep: #050b18;
+      --bg-navy: #0a1428;
+      --card-bg: #0e1b36;
+      --card-border: rgba(56, 189, 248, 0.22);
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.35);
       --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.55);
+      --emerald: #34d399;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
     }
 
-    body {
-      background: radial-gradient(circle at 20% 15%, #10244d 0%, var(--bg-end) 45%, var(--bg-start) 100%);
-      color: #f1f5f9;
-      font-family: 'Noto Sans TC', sans-serif;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-deep) !important;
+      color: var(--text-main) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.6;
       overflow-x: hidden;
-      min-height: 100vh;
+      scroll-behavior: smooth;
     }
 
-    /* 科技微網格背景 */
-    .tech-grid-bg {
-      background-image: 
-        linear-gradient(to right, rgba(0, 240, 255, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0, 240, 255, 0.045) 1px, transparent 1px);
-      background-size: 44px 44px;
+    /* 背景科技網格 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(14, 165, 233, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.08), transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      pointer-events: none;
+      z-index: 0;
     }
 
-    /* 玻璃擬態卡片 */
-    .glass-card {
-      background: rgba(13, 28, 60, 0.62);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      box-shadow: 0 12px 35px -10px rgba(2, 6, 23, 0.75);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    /* 頂部狀態列 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(5, 11, 24, 0.94);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
     }
 
-    .glass-card:hover {
-      border-color: rgba(0, 240, 255, 0.45);
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .glass-card-amber {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(13, 28, 60, 0.72) 100%);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      box-shadow: 0 10px 30px -10px rgba(245, 158, 11, 0.22);
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: grid;
+      place-items: center;
+      color: #04101f;
+      font-weight: 900;
+      flex-shrink: 0;
     }
 
-    /* 投影片切換與區塊進場動畫 */
-    .slide-section {
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      background-color: #132549;
+      color: var(--cyan);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mode-btn:hover {
+      background-color: #1b3464;
+    }
+
+    .slide-counter {
+      background-color: #0f1f3d;
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    /* AI 誠信標示橫幅 */
+    .ai-disclaimer-bar {
+      position: relative;
+      z-index: 10;
+      max-width: 1120px;
+      margin: 0.9rem auto 0;
+      padding: 0 1rem;
+    }
+
+    .ai-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background-color: #2b1d07;
+      border: 1px solid var(--amber-border);
+      color: #fcd34d;
+      border-radius: 999px;
+      padding: 0.45rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* 主內容區（預留手機底部導覽列安全距離） */
+    main {
+      position: relative;
+      z-index: 10;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem calc(7.5rem + env(safe-area-inset-bottom));
+    }
+
+    section.slide {
+      background: linear-gradient(160deg, #0e1c38 0%, #091326 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.75rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      animation: fadeUp 0.45s ease both;
+    }
+
+    body.presentation-mode section.slide {
       display: none;
-      opacity: 0;
     }
 
-    .slide-section.active {
+    body.presentation-mode section.slide.active {
       display: block;
-      animation: slideFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-
-    /* 全覽模式 */
-    body.overview-mode .slide-section {
-      display: block !important;
-      opacity: 1 !important;
-      margin-bottom: 3rem;
-      padding-bottom: 2.5rem;
-      border-bottom: 1px dashed rgba(0, 240, 255, 0.25);
-    }
-
-    @keyframes slideFadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(16px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .stagger-1 { animation: fadeUp 0.5s ease-out 0.06s both; }
-    .stagger-2 { animation: fadeUp 0.5s ease-out 0.14s both; }
-    .stagger-3 { animation: fadeUp 0.5s ease-out 0.22s both; }
-    .stagger-4 { animation: fadeUp 0.5s ease-out 0.30s both; }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(18px); }
+      from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 自訂範圍滑桿 */
-    input[type="range"].cyber-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      background: rgba(15, 34, 74, 0.9);
-      height: 8px;
+    .sec-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      background-color: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 999px;
-      border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 0.25rem 0.75rem;
+      margin-bottom: 0.65rem;
     }
-    input[type="range"].cyber-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #00f0ff;
+
+    h1 {
+      font-size: clamp(1.65rem, 3.5vw, 2.45rem);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 0.65rem;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 0.4rem;
+    }
+
+    .sec-desc {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+      margin-bottom: 1.35rem;
+    }
+
+    /* 網格系統 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background-color: #112244;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 14px;
+      padding: 1.2rem;
+    }
+
+    .card-amber {
+      background-color: #1e1912;
+      border: 1px solid var(--amber-border);
+    }
+
+    /* 第1頁：風機主視覺 */
+    .hero-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    #turbineCanvas {
+      width: 100%;
+      height: 310px;
+      background: radial-gradient(circle at 50% 45%, #132b54, #070e1d);
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      display: block;
+    }
+
+    .slider-box {
+      background-color: #0b1730;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
       cursor: pointer;
-      box-shadow: 0 0 12px #00f0ff;
-      border: 2px solid #060d1f;
-      transition: transform 0.15s ease;
-    }
-    input[type="range"].cyber-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.18);
     }
 
-    input[type="range"].amber-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      background: rgba(30, 27, 22, 0.9);
-      height: 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(245, 158, 11, 0.45);
+    .kpi-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
     }
-    input[type="range"].amber-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #f59e0b;
+
+    .kpi-mini {
+      background-color: #0b1730;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 10px;
+      padding: 0.75rem;
+    }
+
+    .kpi-mini span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-mini strong {
+      font-size: 1.2rem;
+      color: var(--cyan);
+    }
+
+    /* 第2頁：三大研究問題 */
+    .rq-card {
       cursor: pointer;
-      box-shadow: 0 0 12px #f59e0b;
-      border: 2px solid #060d1f;
+      transition: border-color 0.2s, transform 0.2s;
     }
 
-    /* 滾動條美化 */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .rq-card:hover, .rq-card.open {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
     }
-    ::-webkit-scrollbar-track {
-      background: #060d1f;
+
+    .rq-num {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--amber);
+      margin-bottom: 0.3rem;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #1e3a8a;
+
+    .rq-detail {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed rgba(148, 163, 184, 0.3);
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      display: none;
+    }
+
+    .rq-card.open .rq-detail {
+      display: block;
+    }
+
+    /* 第3頁：公式模擬 */
+    .formula-banner {
+      background-color: #091326;
+      border: 1px solid var(--cyan);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.03em;
+    }
+
+    .formula-banner span {
+      color: var(--cyan);
+    }
+
+    /* 第4頁：風場季節圖表 */
+    .tab-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background-color: #0b1730;
+      color: var(--text-sub);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 72px;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+    }
+
+    .bar-track {
+      height: 18px;
+      background-color: #091326;
       border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #00f0ff;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.15);
     }
 
-    /* 脈衝呼吸光點 */
-    .pulse-dot {
-      animation: pulseGlow 2s infinite;
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.45s ease;
     }
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(1.25); }
+
+    /* 第5頁：核心成果 25,637.484 MWh */
+    .hero-metric-box {
+      background: linear-gradient(135deg, #13274f 0%, #0c1933 100%);
+      border: 1px solid var(--amber-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .ai-pill-inline {
+      display: inline-block;
+      background-color: #332106;
+      border: 1px solid var(--amber);
+      color: #fcd34d;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+
+    .big-number {
+      font-size: clamp(2.1rem, 5vw, 3.3rem);
+      font-weight: 900;
+      color: #fbbf24;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .big-number small {
+      font-size: 1.1rem;
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .sub-kwh {
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      margin-top: 0.3rem;
+      font-weight: 600;
+    }
+
+    .metric-pair {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-top: 1.1rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .metric-pair span {
+      display: block;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .metric-pair strong {
+      font-size: 1.35rem;
+      color: var(--cyan);
+    }
+
+    /* 第7頁：高度比較表格 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.75rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    th {
+      background-color: #0b1730;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    td {
+      color: #f1f5f9;
+    }
+
+    /* 底部浮動評審導覽列 */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: calc(0.65rem + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      width: min(94vw, 860px);
+      background-color: rgba(8, 17, 36, 0.96);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 0.45rem 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .nav-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      background-color: #132549;
+      color: #ffffff;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nav-arrow:hover {
+      background-color: #0284c7;
+    }
+
+    .nav-pills {
+      display: flex;
+      overflow-x: auto;
+      gap: 0.35rem;
+      scrollbar-width: none;
+      flex: 1;
+    }
+
+    .nav-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-pill {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .nav-pill.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: var(--cyan);
     }
   </style>
 </head>
-<body class="tech-grid-bg selection:bg-cyan-400 selection:text-slate-950">
+<body class="presentation-mode">
 
-  <!-- 頂部固定學術誠信與系統狀態列 -->
-  <header class="fixed top-0 left-0 right-0 z-40 bg-[#060d1f]/85 backdrop-blur-md border-b border-cyan-500/20">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
-      <!-- 左側專題徽標 -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 font-black shadow-cyan-glow shrink-0">
-          <i class="fa-solid fa-wind text-sm"></i>
-        </div>
-        <div class="truncate">
-          <span class="text-xs sm:text-sm font-bold tracking-wider text-slate-100">台中港離岸風電發電效率評估</span>
-          <span class="hidden lg:inline-block ml-2 text-xs text-cyan-400/80 font-mono">TAICHUNG PORT OFFSHORE WIND EFFICIENCY</span>
-        </div>
-      </div>
-
-      <!-- 中央：貫穿全站的資料透明度聲明徽章 -->
-      <div class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/50 text-amber-300 text-xs font-medium">
-        <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
-        <span>數據區隔聲明：3m 為觀測站實測基準｜90m 風場與 25,637.484 MWh 為 AI 輔助推估</span>
-      </div>
-
-      <!-- 右側模式切換與頁碼 -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="toggleViewModeBtn" onclick="toggleOverviewMode()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 border border-cyan-500/30 text-cyan-300 transition flex items-center gap-1.5" title="切換單頁簡報模式或全章節總覽模式">
-          <i class="fa-solid fa-layer-group"></i>
-          <span id="viewModeLabel">簡報模式</span>
-        </button>
-        <div class="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/30 font-mono text-xs font-bold text-cyan-300">
-          <span id="topPageIndicator">1</span> / 8
-        </div>
-      </div>
+  <!-- 頂部導覽與模式切換 -->
+  <header>
+    <div class="brand-title">
+      <div class="brand-icon">W</div>
+      <span>台中港離岸風電發電效率評估</span>
+    </div>
+    <div class="header-controls">
+      <button id="toggleModeBtn" class="mode-btn" type="button">全覽模式</button>
+      <div id="slideCounter" class="slide-counter">1 / 8</div>
     </div>
   </header>
 
-  <!-- 主簡報內容舞台 -->
-  <main id="presentationStage" class="max-w-[1440px] mx-auto px-4 sm:px-6 pt-20 pb-28 min-h-screen flex flex-col justify-center">
+  <!-- 學術誠信聲明横幅 -->
+  <div class="ai-disclaimer-bar">
+    <div class="ai-badge">
+      ⚠️ 數據透明聲明：90 公尺輪轂風場與發電量屬 AI 輔助推估模型數據｜非實測站直接量測
+    </div>
+  </div>
 
-    <!-- ===================================================================== -->
-    <!-- 第 1 頁：專題開場 (8 MW 離岸風機主視覺動畫) -->
-    <!-- ===================================================================== -->
-    <section id="slide-1" class="slide-section active" data-title="專題開場">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-        
-        <!-- 左側：專題標題、核心指標與資訊卡 -->
-        <div class="lg:col-span-6 space-y-5 stagger-1">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-xs font-semibold tracking-wider">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 pulse-dot"></span>
-            大學畢業專題口試簡報｜離岸風能系統評估
+  <main id="slidesContainer">
+    <!-- 1. 專題開場 -->
+    <section class="slide active" data-title="1. 開場">
+      <span class="sec-tag">01 / PROJECT OVERVIEW · 8 MW OFFSHORE TURBINE</span>
+      <h1>台中港離岸風電發電效率評估</h1>
+      <p class="sec-desc">結合氣象站 3 公尺實測風速與 AI 輔助垂直風切推估模型，量化 8 MW 離岸風機於台中港海域之四季發電潛力與功率係數（Cp）敏感度。</p>
+
+      <div class="hero-wrap">
+        <div>
+          <canvas id="turbineCanvas" width="480" height="310"></canvas>
+        </div>
+        <div>
+          <div class="card">
+            <h3 style="color:#38bdf8; margin-bottom:0.4rem;">8 MW 示範風機即時模擬</h3>
+            <p style="font-size:0.88rem; color:#cbd5e1;">拖動下方風速滑桿，觀察葉輪轉速與即時發電功率變化（切入風速 3 m/s、額定風速 12.5 m/s、切出風速 25 m/s）。</p>
+            <div class="slider-box">
+              <div class="slider-row">
+                <span>輪轂高度風速（90m AI 推估情境）</span>
+                <span id="heroWindVal" style="color:#38bdf8;">9.2 m/s</span>
+              </div>
+              <input id="heroWindSlider" type="range" min="0" max="26" step="0.1" value="9.2" />
+            </div>
+            <div class="kpi-mini-grid">
+              <div class="kpi-mini">
+                <span>即時輸出功率</span>
+                <strong id="heroPowerVal">3.89 MW</strong>
+              </div>
+              <div class="kpi-mini">
+                <span>機組運轉狀態</span>
+                <strong id="heroStatusVal" style="color:#34d399;">正常併網發電</strong>
+              </div>
+            </div>
           </div>
+        </div>
+      </div>
+    </section>
 
-          <h1 class="text-3xl sm:text-4xl xl:text-5xl font-black tracking-tight leading-tight text-white">
-            台中港離岸風電<br/>
-            <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500">發電效率評估</span>
-          </h1>
+    <!-- 2. 研究背景與目的 -->
+    <section class="slide" data-title="2. 背景目的">
+      <span class="sec-tag">02 / RESEARCH BACKGROUND & QUESTIONS</span>
+      <h2>研究背景與三大核心問題</h2>
+      <p class="sec-desc">台灣海峽具備世界級風場條件，但近岸觀測多集中於低空（3 公尺），與離岸風機實際輪轂高度（90 公尺）存在顯著風速落差。點擊卡片展開驗證指標：</p>
 
-          <p class="text-base sm:text-lg text-slate-300 font-medium leading-relaxed">
-            基於觀測站 3m 實測基準與 <span class="text-amber-300 font-semibold">AI 90m 風場推估</span> 之效益建模
+      <div class="grid-3">
+        <div class="card rq-card open" onclick="this.classList.toggle('open')">
+          <div class="rq-num">研究問題 RQ1 · 高度外推效益</div>
+          <h3 style="font-size:1.08rem; margin-bottom:0.4rem;">3m 實測與 90m AI 推估風場的發電落差為何？</h3>
+          <p style="font-size:0.88rem; color:#94a3b8;">點擊檢視研究假設與評估指標 ▾</p>
+          <div class="rq-detail">
+            <strong>驗證重點：</strong>比較低空實測基準與 90 公尺輪轂推估風速之三次方（v³）能量放大倍數，避免低估離岸風場開發潛力。
+          </div>
+        </div>
+
+        <div class="card rq-card open" onclick="this.classList.toggle('open')">
+          <div class="rq-num">研究問題 RQ2 · 季節性供電穩定度</div>
+          <h3 style="font-size:1.08rem; margin-bottom:0.4rem;">2024–2025 跨年度四季風速如何影響全年發電量？</h3>
+          <p style="font-size:0.88rem; color:#94a3b8;">點擊檢視研究假設與評估指標 ▾</p>
+          <div class="rq-detail">
+            <strong>驗證重點：</strong>量化東北季風（秋冬）與西南氣流（夏季）之發電貢獻占比，推算單機全年 25,637.484 MWh 總發電量與容量因數。
+          </div>
+        </div>
+
+        <div class="card rq-card open" onclick="this.classList.toggle('open')">
+          <div class="rq-num">研究問題 RQ3 · 機組效率敏感度</div>
+          <h3 style="font-size:1.08rem; margin-bottom:0.4rem;">不同功率係數（Cp）對最終發電效益的敏感程度？</h3>
+          <p style="font-size:0.88rem; color:#94a3b8;">點擊檢視研究假設與評估指標 ▾</p>
+          <div class="rq-detail">
+            <strong>驗證重點：</strong>在貝茲極限（Betz Limit, 0.593）框架下，測試 Cp = 0.35 至 0.48 區間對年發電量之線性增益幅度。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 研究方法 -->
+    <section class="slide" data-title="3. 研究方法">
+      <span class="sec-tag">03 / METHODOLOGY & AERODYNAMIC MODEL</span>
+      <h2>研究方法：風力發電物理公式與參數模擬</h2>
+      <p class="sec-desc">採用標準空氣動力學風能轉換方程式，並設定 8 MW 額定功率上限保護（當風速達額定風速以上時啟動變槳控制維持 8 MW 輸出）：</p>
+
+      <div class="formula-banner">
+        P = <span>½</span> × <span>ρ</span> × <span>A</span> × <span>v³</span> × <span>Cp</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#38bdf8; margin-bottom:0.75rem;">互動參數調整器</h3>
+          <div class="slider-box" style="margin-top:0;">
+            <div class="slider-row">
+              <span>風速 v（m/s）</span>
+              <span id="mWindVal" style="color:#38bdf8;">10.0 m/s</span>
+            </div>
+            <input id="mWindSlider" type="range" min="3" max="20" step="0.5" value="10.0" />
+
+            <div class="slider-row" style="margin-top:0.85rem;">
+              <span>功率係數 Cp</span>
+              <span id="mCpVal" style="color:#fbbf24;">0.42</span>
+            </div>
+            <input id="mCpSlider" type="range" min="0.30" max="0.50" step="0.01" value="0.42" />
+          </div>
+          <p style="font-size:0.82rem; color:#94a3b8; margin-top:0.75rem;">
+            固定參數：空氣密度 ρ = 1.225 kg/m³｜葉輪直徑 D = 164 m（掃掠面積 A = 21,124 m²）
           </p>
-
-          <!-- 學術誠信醒目標示框 -->
-          <div class="glass-card-amber rounded-xl p-3.5 flex items-start gap-3">
-            <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-400 shrink-0 mt-0.5">
-              <i class="fa-solid fa-shield-halved"></i>
-            </div>
-            <div class="text-xs sm:text-sm text-amber-100/95 leading-relaxed">
-              <span class="font-bold text-amber-300">【評審透明化聲明】</span>
-              本專題所有 <span class="underline decoration-amber-400/70">90 公尺輪轂高度風場</span> 與 <span class="font-mono font-bold text-amber-300">25,637.484 MWh</span> 年發電量，均屬<strong>「AI 輔助推估模型數據（非測風塔直接實測）」</strong>，用以克服高空觀測資料未公開之研究限制。
-            </div>
-          </div>
-
-          <!-- 基準機組關鍵參數卡 -->
-          <div class="grid grid-cols-3 gap-3 pt-1">
-            <div class="glass-card rounded-xl p-3.5">
-              <div class="text-xs text-slate-400 mb-1">評估基準機組</div>
-              <div class="font-mono text-xl sm:text-2xl font-extrabold text-cyan-300">8.0 <span class="text-xs font-normal">MW</span></div>
-              <div class="text-[11px] text-slate-400 mt-0.5">大型離岸風力機</div>
-            </div>
-            <div class="glass-card rounded-xl p-3.5 border-amber-400/30">
-              <div class="text-xs text-amber-300/90 mb-1 flex items-center gap-1">
-                輪轂高度 <span class="px-1 rounded bg-amber-500/20 text-[10px]">AI推估</span>
-              </div>
-              <div class="font-mono text-xl sm:text-2xl font-extrabold text-amber-300">90 <span class="text-xs font-normal">m</span></div>
-              <div class="text-[11px] text-slate-400 mt-0.5">對照 3m 實測基準</div>
-            </div>
-            <div class="glass-card rounded-xl p-3.5">
-              <div class="text-xs text-slate-400 mb-1">分析觀測週期</div>
-              <div class="font-mono text-xl sm:text-2xl font-extrabold text-blue-300">24 <span class="text-xs font-normal">個月</span></div>
-              <div class="text-[11px] text-slate-400 mt-0.5">2024 – 2025 四季</div>
-            </div>
-          </div>
-
-          <!-- 行動按鈕區 -->
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            <button onclick="goToSlide(2)" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 text-slate-950 font-bold text-sm sm:text-base shadow-cyan-glow transition flex items-center gap-2 cursor-pointer">
-              <span>開始簡報導覽</span>
-              <i class="fa-solid fa-arrow-right"></i>
-            </button>
-            <button onclick="goToSlide(5)" class="px-4 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-amber-400/40 text-amber-300 font-semibold text-sm transition flex items-center gap-2 cursor-pointer">
-              <i class="fa-solid fa-bolt"></i>
-              <span>直達核心成果 (25,637.484 MWh)</span>
-            </button>
-          </div>
         </div>
 
-        <!-- 右側：8 MW 離岸風力發電機組動態視覺 Canvas -->
-        <div class="lg:col-span-6 stagger-2">
-          <div class="glass-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
-            <!-- 頂部狀態標籤 -->
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-md bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-mono font-bold">
-                  LIVE SIMULATION // 8 MW OFFSHORE TURBINE
-                </span>
-              </div>
-              <div class="flex items-center gap-2 text-xs text-slate-300">
-                <span>模擬風速：</span>
-                <input id="heroWindSlider" type="range" min="3" max="20" step="0.5" value="10.5" class="cyber-slider w-24">
-                <span id="heroWindVal" class="font-mono font-bold text-cyan-300 w-14 text-right">10.5 m/s</span>
-              </div>
-            </div>
-
-            <!-- 動態風機繪圖畫布 -->
-            <div class="relative w-full h-[340px] sm:h-[400px] rounded-xl overflow-hidden bg-gradient-to-b from-[#040a18] via-[#091b3a] to-[#0c2d5e] border border-cyan-500/25">
-              <canvas id="heroTurbineCanvas" class="w-full h-full block"></canvas>
-              
-              <!-- 畫布浮動工程規格標註 -->
-              <div class="absolute top-3 left-3 bg-slate-950/75 backdrop-blur-md border border-cyan-400/30 rounded-lg p-2.5 text-xs space-y-1 pointer-events-none">
-                <div class="text-cyan-300 font-bold flex items-center gap-1.5">
-                  <i class="fa-solid fa-compass"></i> 台中港離岸海域風場示意
-                </div>
-                <div class="text-slate-300 font-mono text-[11px]">單機額定容量：<span class="text-white font-bold">8.0 MW</span></div>
-                <div class="text-slate-300 font-mono text-[11px]">葉輪直徑 / 掃風面積：<span class="text-white font-bold">164 m / 21,124 m²</span></div>
-                <div class="text-amber-300 font-mono text-[11px]">輪轂高度：<span class="font-bold">90 m (AI 推估風場高度)</span></div>
-              </div>
-
-              <!-- 畫布右下角即時功率預估讀數 -->
-              <div class="absolute bottom-3 right-3 bg-slate-950/80 backdrop-blur-md border border-amber-400/40 rounded-lg px-3 py-2 text-right pointer-events-none">
-                <div class="text-[10px] text-amber-300 font-semibold">即時理論功率輸出 (Cp=0.40)</div>
-                <div id="heroLivePower" class="font-mono text-lg sm:text-xl font-extrabold text-cyan-300">5.98 MW</div>
-              </div>
-            </div>
-
-            <!-- 底部操作提示 -->
-            <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400">
-              <span><i class="fa-solid fa-keyboard text-cyan-400 mr-1"></i>支援鍵盤 ← / → 方向鍵或空白鍵切換投影片</span>
-              <span>拖曳上方風速滑桿可即時觀察葉輪轉速與風場流線變化</span>
-            </div>
-          </div>
+        <div class="card" style="display:flex; flex-direction:column; justify-content:center;">
+          <span style="font-size:0.85rem; color:#cbd5e1;">單機理論計算輸出功率</span>
+          <div id="mCalcPower" style="font-size:2.4rem; font-weight:900; color:#38bdf8; margin:0.35rem 0;">5.44 MW</div>
+          <p id="mCapNote" style="font-size:0.88rem; color:#34d399;">處於二次方/三次方爬升區間（未達 8.00 MW 額定上限）</p>
         </div>
-
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- 第 2 頁：研究背景與目的 (三大研究問題) -->
-    <!-- ===================================================================== -->
-    <section id="slide-2" class="slide-section" data-title="研究背景與目的">
-      <div class="space-y-6">
-        <!-- 章節標題列 -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-cyan-500/20 pb-4 stagger-1">
+    <!-- 4. 風場分析 -->
+    <section class="slide" data-title="4. 風場分析">
+      <span class="sec-tag">04 / WIND FIELD ANALYSIS (2024–2025)</span>
+      <h2>風場分析：2024–2025 年季節風速變化</h2>
+      <p class="sec-desc">台中港受顯著季風氣候主導，秋冬東北季風強勁，夏季風速相對趨緩（以下為 90m AI 輔助推估風速分布）：</p>
+
+      <div class="tab-group">
+        <button class="tab-btn active" type="button" onclick="setWindYear('avg', this)">2024–2025 兩年平均</button>
+        <button class="tab-btn" type="button" onclick="setWindYear('2024', this)">2024 年度數據</button>
+        <button class="tab-btn" type="button" onclick="setWindYear('2025', this)">2025 年度數據</button>
+      </div>
+
+      <div class="card">
+        <div class="ai-pill-inline">AI 輔助推估模型數據（90m 輪轂高度）</div>
+        <div id="seasonBars" class="bar-chart"></div>
+      </div>
+    </section>
+
+    <!-- 5. 核心成果 -->
+    <section class="slide" data-title="5. 核心成果">
+      <span class="sec-tag">05 / KEY RESEARCH OUTCOMES</span>
+      <h2>核心成果：全年總發電量與減碳效益</h2>
+      <p class="sec-desc">依據 90 公尺 AI 輔助推估風場逐時序列導入 8 MW 機組功率曲線之年度總結：</p>
+
+      <div class="hero-metric-box">
+        <div class="ai-pill-inline">AI 輔助推估模型數據（8 MW 單機基準）</div>
+        <div style="font-size:0.95rem; color:#e2e8f0; margin-bottom:0.25rem;">台中港單座 8 MW 離岸風機全年總發電量</div>
+        <div class="big-number">25,637.484 <small>MWh</small></div>
+        <div class="sub-kwh">= 25,637,484 kWh（度電 / 年）</div>
+
+        <div class="metric-pair">
           <div>
-            <div class="text-xs font-mono font-bold text-cyan-400 tracking-widest uppercase">CHAPTER 02 // BACKGROUND & OBJECTIVES</div>
-            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">研究背景與目的：突破高空風場資料缺口</h2>
+            <span>等效容量因數（CF）</span>
+            <strong>36.58 %</strong>
           </div>
-          <div class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold">
-            <i class="fa-solid fa-database mr-1"></i> 痛點解決：以 3m 公開實測結合 AI 推估 90m 風場
+          <div>
+            <span>等效滿載發電時數</span>
+            <strong>3,204.7 hr</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span style="font-size:0.82rem; color:#38bdf8; font-weight:700;">民生供電效益</span>
+          <div style="font-size:1.75rem; font-weight:800; color:#ffffff; margin:0.25rem 0;">6,104 戶</div>
+          <p style="font-size:0.85rem; color:#cbd5e1;">台灣家庭全年用電量（依每戶年均 4,200 kWh 換算）</p>
+        </div>
+
+        <div class="card">
+          <span style="font-size:0.82rem; color:#34d399; font-weight:700;">環境減碳效益</span>
+          <div style="font-size:1.75rem; font-weight:800; color:#ffffff; margin:0.25rem 0;">12,664.9 公噸</div>
+          <p style="font-size:0.85rem; color:#cbd5e1;">年均減少 CO₂ 排放量（依電力排碳係數 0.494 kg/kWh 換算）</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Cp 分析 -->
+    <section class="slide" data-title="6. Cp 分析">
+      <span class="sec-tag">06 / POWER COEFFICIENT (Cp) SENSITIVITY</span>
+      <h2>Cp 分析：不同功率係數的互動比較</h2>
+      <p class="sec-desc">功率係數（Cp）代表風機從風能中擷取機械能的氣動效率。拖動滑桿檢視不同 Cp 設定下的推估年發電量變化：</p>
+
+      <div class="card">
+        <div class="slider-row">
+          <span>模擬功率係數 Cp（基準值 = 0.42）</span>
+          <span id="cpPageVal" style="color:#fbbf24;">0.42（基準情境）</span>
+        </div>
+        <input id="cpPageSlider" type="range" min="0.34" max="0.48" step="0.01" value="0.42" />
+
+        <div class="kpi-mini-grid" style="margin-top:1.1rem;">
+          <div class="kpi-mini">
+            <span>對應年發電量（AI 推估）</span>
+            <strong id="cpAnnualMwh" style="color:#fbbf24;">25,637.484 MWh</strong>
+          </div>
+          <div class="kpi-mini">
+            <span>相較基準值增減幅度</span>
+            <strong id="cpDiffPct" style="color:#34d399;">0.0 %</strong>
           </div>
         </div>
 
-        <!-- 研究背景與實務痛點對比 -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 stagger-2">
-          <div class="glass-card rounded-2xl p-5 space-y-2.5">
-            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 text-lg">
-              <i class="fa-solid fa-location-dot"></i>
+        <div style="margin-top:1.25rem;">
+          <div class="bar-chart">
+            <div class="bar-row">
+              <span>保守 (0.35)</span>
+              <div class="bar-track"><div class="bar-fill" style="width:72.9%; background:#64748b;"></div></div>
+              <span>21,365 MWh</span>
             </div>
-            <h3 class="text-lg font-bold text-white">台中港離岸區位優勢</h3>
-            <p class="text-sm text-slate-300 leading-relaxed">
-              台中港位處台灣海峽狹管效應核心區，具備優良風能潛力與完整離岸風電重件碼頭基礎設施，為台灣離岸風電開發與維運之關鍵樞紐。
-            </p>
-          </div>
-
-          <div class="glass-card-amber rounded-2xl p-5 space-y-2.5">
-            <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 text-lg">
-              <i class="fa-solid fa-eye-slash"></i>
+            <div class="bar-row">
+              <span>基準 (0.42)</span>
+              <div class="bar-track"><div class="bar-fill" style="width:87.5%;"></div></div>
+              <span>25,637 MWh</span>
             </div>
-            <h3 class="text-lg font-bold text-amber-200">實務痛點：90m 測風資料未公開</h3>
-            <p class="text-sm text-amber-100/90 leading-relaxed">
-              商業開發商之 90 公尺以上海氣象測風塔（Met Mast）與光達資料多屬商業機密未對外公開，學術端僅能取得鄰近測站 <span class="font-mono font-bold text-cyan-300">3 公尺</span> 高度公開觀測數據。
-            </p>
-          </div>
-
-          <div class="glass-card rounded-2xl p-5 space-y-2.5">
-            <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-blue-300 text-lg">
-              <i class="fa-solid fa-brain"></i>
-            </div>
-            <h3 class="text-lg font-bold text-white">研究核心策略與透明標示</h3>
-            <p class="text-sm text-slate-300 leading-relaxed">
-              本研究以 2024–2025 年 3m 實測風速為基準，導入垂直風切律與 <span class="text-amber-300 font-semibold">AI 輔助推估模型</span> 還原 90m 輪轂風場，並嚴格區隔實測與推估邊界以確保學術嚴謹性。
-            </p>
-          </div>
-        </div>
-
-        <!-- 三大研究問題互動卡片 (點擊展開核心假設與評估指標) -->
-        <div class="stagger-3">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-base sm:text-lg font-bold text-cyan-300 flex items-center gap-2">
-              <i class="fa-solid fa-circle-question"></i> 三大核心研究問題（點擊卡片展開研究假設與驗證指標）
-            </h3>
-            <span class="text-xs text-slate-400">互動式評審檢視卡片</span>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <!-- Q1 -->
-            <div onclick="toggleRQCard(1)" id="rq-card-1" class="glass-card rounded-2xl p-5 cursor-pointer border-cyan-400/50 ring-1 ring-cyan-400/30">
-              <div class="flex items-center justify-between mb-3">
-                <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-xs font-extrabold">RQ 01｜風場時空特徵</span>
-                <i id="rq-icon-1" class="fa-solid fa-chevron-up text-cyan-400 text-sm transition-transform"></i>
-              </div>
-              <h4 class="text-base sm:text-lg font-bold text-white leading-snug mb-3">
-                2024–2025 年台中港海域季節性風速變化規律為何？
-              </h4>
-              <div id="rq-detail-1" class="space-y-2.5 pt-3 border-t border-slate-700/80 text-xs sm:text-sm text-slate-300">
-                <div class="p-2.5 rounded-lg bg-slate-900/70">
-                  <span class="text-cyan-400 font-bold block mb-0.5">核心假設：</span>
-                  受東北季風與西南氣流交替影響，呈現「秋冬高風速滿發、夏季低風速平緩」之顯著季節雙態特徵。
-                </div>
-                <div class="p-2.5 rounded-lg bg-slate-900/70">
-                  <span class="text-blue-400 font-bold block mb-0.5">評估指標：</span>
-                  四季平均風速（m/s）、風速標準差、滿發風速區間出現頻率。
-                </div>
-              </div>
-            </div>
-
-            <!-- Q2 -->
-            <div onclick="toggleRQCard(2)" id="rq-card-2" class="glass-card rounded-2xl p-5 cursor-pointer">
-              <div class="flex items-center justify-between mb-3">
-                <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-mono text-xs font-extrabold">RQ 02｜高度與 AI 推估</span>
-                <i id="rq-icon-2" class="fa-solid fa-chevron-up text-amber-400 text-sm transition-transform"></i>
-              </div>
-              <h4 class="text-base sm:text-lg font-bold text-white leading-snug mb-3">
-                如何由 3 公尺實測資料推估 90 公尺輪轂高度風場並量化誤差？
-              </h4>
-              <div id="rq-detail-2" class="space-y-2.5 pt-3 border-t border-slate-700/80 text-xs sm:text-sm text-slate-300">
-                <div class="p-2.5 rounded-lg bg-slate-900/70">
-                  <span class="text-amber-300 font-bold block mb-0.5">核心假設：</span>
-                  海面邊界層摩擦導致 3m 風速顯著偏低；透過風切指數與 AI 模型推估 90m 風場，可有效還原輪轂高度真實風能潛力。
-                </div>
-                <div class="p-2.5 rounded-lg bg-slate-900/70">
-                  <span class="text-amber-400 font-bold block mb-0.5">學術誠信標示：</span>
-                  所有 90m 推估結果皆獨立標註「AI 輔助推估數據」，不與 3m 實測值混淆。
-                </div>
-              </div>
-            </div>
-
-            <!-- Q3 -->
-            <div onclick="toggleRQCard(3)" id="rq-card-3" class="glass-card rounded-2xl p-5 cursor-pointer">
-              <div class="flex items-center justify-between mb-3">
-                <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 font-mono text-xs font-extrabold">RQ 03｜發電與減碳效益</span>
-                <i id="rq-icon-3" class="fa-solid fa-chevron-up text-blue-400 text-sm transition-transform"></i>
-              </div>
-              <h4 class="text-base sm:text-lg font-bold text-white leading-snug mb-3">
-                在 8 MW 機組與不同功率係數（Cp）下，全年發電與減碳效益為何？
-              </h4>
-              <div id="rq-detail-3" class="space-y-2.5 pt-3 border-t border-slate-700/80 text-xs sm:text-sm text-slate-300">
-                <div class="p-2.5 rounded-lg bg-slate-900/70">
-                  <span class="text-cyan-400 font-bold block mb-0.5">核心假設：</span>
-                  風速三次方（v³）與功率係數（Cp）決定輸出曲線；基準條件下單機年發電量可達 <span class="font-mono text-amber-300 font-bold">25,637.484 MWh</span>（AI 推估）。
-                </div>
-                <div class="p-2.5 rounded-lg bg-slate-900/70">
-                  <span class="text-blue-400 font-bold block mb-0.5">評估指標：</span>
-                  年發電量（MWh）、容量因數（CF%）、家戶供電戶數與 CO₂ 減排公噸數。
-                </div>
-              </div>
+            <div class="bar-row">
+              <span>高階 (0.46)</span>
+              <div class="bar-track"><div class="bar-fill" style="width:95.8%; background:linear-gradient(90deg,#d97706,#fbbf24);"></div></div>
+              <span>28,079 MWh</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- 第 3 頁：研究方法 (風力發電公式與參數互動模擬器) -->
-    <!-- ===================================================================== -->
-    <section id="slide-3" class="slide-section" data-title="研究方法">
-      <div class="space-y-5">
-        <!-- 章節標題 -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-cyan-500/20 pb-3 stagger-1">
-          <div>
-            <div class="text-xs font-mono font-bold text-cyan-400 tracking-widest uppercase">CHAPTER 03 // METHODOLOGY & PHYSICS</div>
-            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">研究方法：風力發電物理模型與推估流程</h2>
-          </div>
-          <div class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold">
-            <i class="fa-solid fa-microchip mr-1"></i> 流程關鍵：3m 實測 → AI 推估 90m 風速 → 代入 P = ½ρAv³Cp
-          </div>
-        </div>
+    <!-- 7. 高度比較 -->
+    <section class="slide" data-title="7. 高度比較">
+      <span class="sec-tag">07 / HUB HEIGHT COMPARISON (3m vs 90m)</span>
+      <h2>高度比較：3 公尺實測與 90 公尺 AI 推估情境</h2>
+      <p class="sec-desc">海面粗糙度低，隨高度上升風速顯著增強；若直接以 3 公尺測站風速評估大型風機，將產生嚴重低估偏差：</p>
 
-        <!-- 步驟流程圖示 (4階段管線) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 stagger-2">
-          <div class="glass-card rounded-xl p-3.5 border-l-4 border-l-cyan-400">
-            <div class="text-[11px] font-mono text-cyan-300 font-bold">STEP 01｜實測資料蒐集</div>
-            <div class="text-sm font-bold text-white mt-0.5">3m 觀測站實測風速</div>
-            <div class="text-xs text-slate-400 mt-1">蒐集 2024–2025 年台中港鄰近測站逐時風速基準數據</div>
-          </div>
-
-          <div class="glass-card-amber rounded-xl p-3.5 border-l-4 border-l-amber-400">
-            <div class="text-[11px] font-mono text-amber-300 font-bold">STEP 02｜AI 高度推估</div>
-            <div class="text-sm font-bold text-amber-200 mt-0.5">風切指數 / AI 輔助估算</div>
-            <div class="text-xs text-amber-100/80 mt-1">克服 90m 測風塔未公開限制，推估輪轂高度風速序列</div>
-          </div>
-
-          <div class="glass-card-amber rounded-xl p-3.5 border-l-4 border-l-amber-400">
-            <div class="text-[11px] font-mono text-amber-300 font-bold">STEP 03｜推估風場建立</div>
-            <div class="text-sm font-bold text-white mt-0.5">90m 輪轂風場 <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-200">AI推估</span></div>
-            <div class="text-xs text-slate-300 mt-1">建立四季風速分佈與切入/額定/切出風速篩選條件</div>
-          </div>
-
-          <div class="glass-card rounded-xl p-3.5 border-l-4 border-l-blue-500">
-            <div class="text-[11px] font-mono text-blue-300 font-bold">STEP 04｜功率與效益積分</div>
-            <div class="text-sm font-bold text-white mt-0.5">8 MW 功率曲線與年發電</div>
-            <div class="text-xs text-slate-400 mt-1">代入空氣動力公式與 Cp 參數，累計全年 25,637.484 MWh</div>
-          </div>
-        </div>
-
-        <!-- 互動物理公式模擬器 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch stagger-3">
-          <!-- 左側：公式拆解與參數滑桿 -->
-          <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span class="text-sm font-bold text-cyan-300"><i class="fa-solid fa-sliders mr-1.5"></i>互動式風力發電物理公式模擬器</span>
-                <span class="text-[11px] text-slate-400">拖曳風速與 Cp 滑桿，觀察「風速三次方 v³」倍增效應</span>
-              </div>
-
-              <!-- 動態公式顯示看板 -->
-              <div class="bg-slate-950/85 border border-cyan-500/35 rounded-xl p-4 text-center">
-                <div class="font-mono text-xl sm:text-3xl font-extrabold tracking-wide text-white">
-                  P = <span class="text-slate-400">½</span> · 
-                  <span class="text-sky-400" title="空氣密度">ρ</span> · 
-                  <span class="text-indigo-400" title="葉輪掃風面積">A</span> · 
-                  <span class="text-cyan-300 underline decoration-cyan-400/60" title="風速三次方">v³</span> · 
-                  <span class="text-amber-300" title="功率係數">Cp</span>
-                </div>
-                <div id="formulaLiveEquation" class="font-mono text-xs sm:text-sm text-slate-300 mt-2.5 overflow-x-auto whitespace-nowrap">
-                  P = 0.5 × 1.225 × 21,124 × (9.5)³ × 0.40 = <span class="text-cyan-300 font-bold">4.44 MW</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 參數控制項 -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <!-- 風速 v 滑桿 (核心變數) -->
-              <div class="bg-slate-900/75 border border-cyan-500/30 rounded-xl p-3.5 sm:col-span-2">
-                <div class="flex justify-between items-center mb-1.5">
-                  <label class="text-xs sm:text-sm font-bold text-cyan-300">
-                    風速 <span class="font-mono">v</span>（90m 輪轂高度風速）
-                  </label>
-                  <div class="flex items-center gap-2">
-                    <span id="simWindZoneBadge" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[11px] font-bold">有效發電區間</span>
-                    <span id="simWindDisplay" class="font-mono text-base font-extrabold text-white">9.5 m/s</span>
-                  </div>
-                </div>
-                <input id="simWindSlider" type="range" min="0" max="26" step="0.5" value="9.5" class="cyber-slider w-full">
-                <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
-                  <span>0 m/s</span>
-                  <span class="text-cyan-400">切入 3.0 m/s</span>
-                  <span class="text-emerald-400">額定 ~12.0 m/s</span>
-                  <span class="text-rose-400">切出 25.0 m/s</span>
-                </div>
-              </div>
-
-              <!-- 功率係數 Cp 滑桿 -->
-              <div class="bg-slate-900/75 border border-amber-500/30 rounded-xl p-3.5">
-                <div class="flex justify-between items-center mb-1.5">
-                  <label class="text-xs font-bold text-amber-300">功率係數 <span class="font-mono">Cp</span></label>
-                  <span id="simCpDisplay" class="font-mono text-sm font-extrabold text-amber-300">0.40</span>
-                </div>
-                <input id="simCpSlider" type="range" min="0.25" max="0.593" step="0.01" value="0.40" class="amber-slider w-full">
-                <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
-                  <span>0.25</span>
-                  <span>基準 0.40</span>
-                  <span class="text-amber-300">Betz 0.593</span>
-                </div>
-              </div>
-
-              <!-- 固定物理常數說明 -->
-              <div class="bg-slate-900/75 border border-slate-700 rounded-xl p-3.5 flex flex-col justify-center space-y-1.5 text-xs">
-                <div class="flex justify-between">
-                  <span class="text-slate-400">空氣密度 (ρ)：</span>
-                  <span class="font-mono font-bold text-sky-300">1.225 kg/m³</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-400">掃風面積 (A, D=164m)：</span>
-                  <span class="font-mono font-bold text-indigo-300">21,124 m²</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-400">單機額定上限：</span>
-                  <span class="font-mono font-bold text-emerald-300">8.00 MW</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 右側：迷你風機連動視覺與 v³ 立方倍增視覺化 -->
-          <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-sm font-bold text-white">即時功率輸出與葉輪動態連動</span>
-              <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">8 MW 功率上限保護</span>
-            </div>
-
-            <div class="relative w-full h-48 rounded-xl bg-slate-950/80 border border-cyan-500/25 overflow-hidden">
-              <canvas id="miniTurbineCanvas" class="w-full h-full block"></canvas>
-              <div class="absolute top-2.5 left-3 pointer-events-none">
-                <div class="text-[11px] text-slate-400">氣動理論功率 (未限幅)</div>
-                <div id="simRawPowerText" class="font-mono text-sm font-bold text-slate-300">4.44 MW</div>
-              </div>
-              <div class="absolute bottom-2.5 right-3 text-right pointer-events-none">
-                <div class="text-[11px] text-cyan-300 font-semibold">實際併網輸出功率</div>
-                <div id="simActualPowerText" class="font-mono text-2xl font-black text-cyan-300">4.44 MW</div>
-              </div>
-            </div>
-
-            <!-- v³ 立方效應直觀長條比較 -->
-            <div class="mt-3 bg-slate-900/75 rounded-xl p-3.5 border border-slate-700/80 space-y-2">
-              <div class="flex justify-between text-xs">
-                <span class="text-slate-300 font-semibold">風速三次方 (<span class="font-mono text-cyan-300">v³</span>) 能量放大倍數（相對於 5 m/s）</span>
-                <span id="vCubeMultiplier" class="font-mono font-bold text-amber-300">6.86x</span>
-              </div>
-              <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-                <div id="vCubeBar" class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-amber-400 transition-all duration-200" style="width: 45%;"></div>
-              </div>
-              <p class="text-[11px] text-slate-400 leading-relaxed">
-                關鍵洞見：當風速由 <span class="font-mono text-white">5 m/s</span> 提升至 <span class="font-mono text-white">10 m/s</span>（2 倍），風能蘊含量暴增為 <span class="font-mono text-amber-300 font-bold">2³ = 8 倍</span>，此即 90m 高空風場遠優於 3m 地表風場之核心物理原因。
-              </p>
-            </div>
-          </div>
-        </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>比較維度</th>
+              <th>3 公尺基準情境</th>
+              <th>90 公尺輪轂情境</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>資料來源性質</strong></td>
+              <td>氣象觀測站直接實測數據</td>
+              <td><span style="color:#fbbf24; font-weight:700;">AI 輔助推估模型數據（非實測）</span></td>
+            </tr>
+            <tr>
+              <td><strong>年均風速表現</strong></td>
+              <td>受海浪摩擦與低空邊界層影響較低</td>
+              <td>垂直風切外推後風速顯著提升（約 +38%～45%）</td>
+            </tr>
+            <tr>
+              <td><strong>風能密度 (∝ v³)</strong></td>
+              <td>僅具近海面環境參考價值</td>
+              <td>三次方能量放大效應使年發電量達 <strong>25,637.484 MWh</strong></td>
+            </tr>
+            <tr>
+              <td><strong>工程評估適用性</strong></td>
+              <td>不適用於 8 MW 級離岸風機選址</td>
+              <td>貼近現代離岸風機（輪轂 90m+）實際受風條件</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- 第 4 頁：風場分析：2024–2025 年季節風速變化 -->
-    <!-- ===================================================================== -->
-    <section id="slide-4" class="slide-section" data-title="風場分析：季節風速變化">
-      <div class="space-y-5">
-        <!-- 章節標題與年份切換控制 -->
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-cyan-500/20 pb-3 stagger-1">
-          <div>
-            <div class="text-xs font-mono font-bold text-cyan-400 tracking-widest uppercase">CHAPTER 04 // WIND RESOURCE ANALYSIS (2024–2025)</div>
-            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">風場分析：2024–2025 年台中港季節風速變化</h2>
-          </div>
+    <!-- 8. 結論與未來研究 -->
+    <section class="slide" data-title="8. 結論未來">
+      <span class="sec-tag">08 / CONCLUSION & FUTURE WORK</span>
+      <h2>結論、研究價值與限制</h2>
+      <p class="sec-desc">總結本專題對台中港離岸風場評估之實務貢獻與後續精進方向：</p>
 
-          <!-- 互動年份切換鈕 -->
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex rounded-xl bg-slate-900/90 p-1 border border-cyan-500/30">
-              <button onclick="updateSeasonChartMode('both')" id="btn-season-both" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-400 text-slate-950 transition cursor-pointer">
-                2024 vs 2025 雙年對照
-              </button>
-              <button onclick="updateSeasonChartMode('2024')" id="btn-season-2024" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">
-                僅 2024 年度
-              </button>
-              <button onclick="updateSeasonChartMode('2025')" id="btn-season-2025" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">
-                僅 2025 年度
-              </button>
-            </div>
-          </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#34d399; margin-bottom:0.5rem;">研究價值與核心結論</h3>
+          <ul style="padding-left:1.2rem; color:#e2e8f0; font-size:0.92rem; display:flex; flex-direction:column; gap:0.5rem;">
+            <li><strong>量化發電潛力：</strong>單座 8 MW 風機於台中港海域年發電量可達 <strong>25,637.484 MWh</strong>（容量因數 36.58%），具備高商業開發價值。</li>
+            <li><strong>季節調度依據：</strong>秋冬東北季風貢獻主要發電量，可作為台電季節性備轉容量與儲能調度之重要參考。</li>
+            <li><strong>高度修正必要性：</strong>驗證 3m 與 90m 之風能三次方落差，確立 AI 輔助高度推估在缺乏海上測風塔時之輔助價值。</li>
+          </ul>
         </div>
 
-        <!-- 數據來源透明化提示條 -->
-        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/45 text-xs stagger-1">
-          <div class="flex items-center gap-2 text-amber-200 font-semibold">
-            <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[11px]">AI 輔助推估模型數據</span>
-            <span>圖表呈現 90 公尺輪轂高度季節平均風速（由 3m 觀測站實測基準經 AI 模型推估，非測風塔直接量測）</span>
-          </div>
-          <span class="font-mono text-cyan-300">單位：m/s</span>
-        </div>
-
-        <!-- 主圖表與季節分析卡片 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 stagger-2">
-          <!-- 左側 Chart.js 季節風速動態圖表 -->
-          <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-base font-bold text-white">四季平均風速變化趨勢（90m AI 推估風場 vs 3m 實測基準）</h3>
-              <span class="text-xs text-slate-400">懸停查看各季數值</span>
-            </div>
-            <div class="relative w-full h-[300px] sm:h-[330px]">
-              <canvas id="seasonWindChart"></canvas>
-            </div>
-          </div>
-
-          <!-- 右側：台灣海峽季風氣候物理分析卡片 -->
-          <div class="lg:col-span-5 flex flex-col justify-between gap-3.5">
-            <!-- 冬季與秋季（東北季風） -->
-            <div class="glass-card rounded-2xl p-4 border-l-4 border-l-cyan-400">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-mono font-bold text-cyan-300">AUTUMN & WINTER｜秋、冬季（10月–隔年2月）</span>
-                <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-xs font-bold">主力發電期</span>
-              </div>
-              <h4 class="text-base font-bold text-white mt-1">東北季風＋台灣海峽狹管效應</h4>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
-                冬季 90m AI 推估平均風速達 <span class="font-mono font-bold text-cyan-300">11.4 m/s</span>（秋季 <span class="font-mono font-bold text-cyan-300">10.2 m/s</span>），風速穩定維持於高效率發電區間，貢獻全年超過 65% 之總發電量。
-              </p>
-            </div>
-
-            <!-- 春季（季風轉換期） -->
-            <div class="glass-card rounded-2xl p-4 border-l-4 border-l-blue-400">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-mono font-bold text-blue-300">SPRING｜春季（3月–5月）</span>
-                <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 text-xs font-bold">中度穩定區</span>
-              </div>
-              <h4 class="text-base font-bold text-white mt-1">東北季風減弱與鋒面過境</h4>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
-                春季 90m AI 推估平均風速約 <span class="font-mono font-bold text-blue-300">8.1 m/s</span>，風況受移動性鋒面交替影響，仍具備穩定基礎發電效益。
-              </p>
-            </div>
-
-            <!-- 夏季（西南氣流與颱風） -->
-            <div class="glass-card-amber rounded-2xl p-4 border-l-4 border-l-amber-400">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-mono font-bold text-amber-300">SUMMER｜夏季（6月–8月）</span>
-                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-bold">低風速／極端波動</span>
-              </div>
-              <h4 class="text-base font-bold text-amber-100 mt-1">西南氣流偏弱與颱風短時強風</h4>
-              <p class="text-xs sm:text-sm text-amber-100/90 mt-1.5 leading-relaxed">
-                夏季 90m AI 推估平均風速降至 <span class="font-mono font-bold text-amber-300">6.2 m/s</span>，平日發電量較低；遇颱風侵襲時若風速超過 <span class="font-mono">25 m/s</span> 切出風速，機組將啟動順槳停機保護。
-              </p>
-            </div>
-          </div>
+        <div class="card card-amber">
+          <h3 style="color:#fbbf24; margin-bottom:0.5rem;">研究限制與未來展望</h3>
+          <ul style="padding-left:1.2rem; color:#e2e8f0; font-size:0.92rem; display:flex; flex-direction:column; gap:0.5rem;">
+            <li><strong>資料性質限制：</strong>90 公尺風場數據係透過 AI 模型推估而得，非海上浮標光達（LiDAR）或測風塔實測，後續應納入實測資料進行偏差校正。</li>
+            <li><strong>理想化假設：</strong>目前計算未扣除風場尾流效應（Wake Effect）、海纜傳輸損耗與機組歲修停機時數（Availability）。</li>
+            <li><strong>未來研究方向：</strong>結合多機組陣列尾流模擬與颱風極端風況切出停機風險評估。</li>
+          </ul>
         </div>
       </div>
     </section>
-
-    <!-- ===================================================================== -->
-    <!-- 第 5 頁：核心成果：全年 25,637.484 MWh 數據視覺化 -->
-    <!-- ===================================================================== -->
-    <section id="slide-5" class="slide-section" data-title="核心成果：25,637.484 MWh">
-      <div class="space-y-5">
-        <!-- 章節標題 -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-amber-400/30 pb-3 stagger-1">
-          <div>
-            <div class="text-xs font-mono font-bold text-amber-400 tracking-widest uppercase">CHAPTER 05 // CORE RESEARCH ACHIEVEMENT</div>
-            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">核心成果：單機全年發電量與減碳效益量化</h2>
-          </div>
-          <div class="px-3.5 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black shadow-amber-glow flex items-center gap-1.5">
-            <i class="fa-solid fa-robot"></i>
-            <span>基於 90m AI 輔助估算風場計算｜非實測站直接量測</span>
-          </div>
-        </div>
-
-        <!-- 頂部核心大數字看板 + 三大換算效益卡 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 stagger-2">
-          <!-- 核心發電量巨幅看板 (佔 5 欄) -->
-          <div class="lg:col-span-5 glass-card-amber rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
-            <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-amber-400/10 blur-2xl pointer-events-none"></div>
-            <div>
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/25 border border-amber-400/60 text-amber-200 text-xs font-bold mb-3">
-                <i class="fa-solid fa-circle-info"></i> AI 輔助推估模型數據（8 MW 單機基準）
-              </div>
-              <div class="text-sm text-amber-100/90 font-medium">台中港單座 8 MW 離岸風機全年總發電量</div>
-              <div class="mt-2 flex items-baseline gap-2">
-                <span id="coreMwhCounter" class="font-mono text-4xl sm:text-5xl xl:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-cyan-300 tracking-tight">
-                  25,637.484
-                </span>
-                <span class="font-mono text-lg sm:text-xl font-bold text-amber-300">MWh</span>
-              </div>
-              <div class="text-xs font-mono text-slate-300 mt-1">
-                = 25,637,484 kWh（度電 / 年）
-              </div>
-            </div>
-
-            <div class="mt-5 pt-4 border-t border-amber-400/25 grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <span class="text-slate-400 block">等效容量因數 (CF)</span>
-                <span class="font-mono text-lg font-extrabold text-cyan-300">36.58 %</span>
-              </div>
-              <div>
-                <span class="text-slate-400 block">等效滿載發電時數</span>
-                <span class="font-mono text-lg font-extrabold text-white">3,204.7 hr</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 右側換算效益與季節貢獻佔比圖 (佔 7 欄) -->
-          <div class="lg:col-span-7 flex flex-col justify-between gap-4">
-            <!-- 三張換算指標小卡 -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div class="glass-card rounded-2xl p-4">
-                <div class="flex items-center justify-between text-cyan-300 mb-2">
-                  <i class="fa-solid fa-house-chimney-window text-xl"></i>
-                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15">民生供電效益</span>
-                </div>
-                <div class="font-mono text-2xl sm:text-3xl font-black text-white">6,104 <span class="text-xs font-normal text-slate-300">戶</span></div>
-                <div class="text-xs text-slate-300 mt-1">台灣家庭全年用電量</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">依每戶年均 4,200 kWh 換算</div>
-              </div>
-
-              <div class="glass-card rounded-2xl p-4">
-                <div class="flex items-center justify-between text-emerald-400 mb-2">
-                  <i class="fa-solid fa-leaf text-xl"></i>
-                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15">環境減碳效益</span>
-                </div>
-                <div class="font-mono text-2xl sm:text-3xl font-black text-emerald-300">12,665 <span class="text-xs font-normal text-slate-300">公噸</span></div>
-                <div class="text-xs text-slate-300 mt-1">年均減少 CO₂ 排放量</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">依排碳係數 0.494 kg/kWh 換算</div>
-              </div>
-
-              <div class="glass-card rounded-2xl p-4">
-                <div class="flex items-center justify-between text-blue-400 mb-2">
-                  <i class="fa-solid fa-tree text-xl"></i>
-                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/15">森林固碳當量</span>
-                </div>
-                <div class="font-mono text-2xl sm:text-3xl font-black text-blue-300">32.5 <span class="text-xs font-normal text-slate-300">座</span></div>
-                <div class="text-xs text-slate-300 mt-1">大安森林公園年吸碳量</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">依每座年吸碳約 389 公噸換算</div>
-              </div>
-            </div>
-
-            <!-- 各季節發電量佔比與月趨勢視覺圖 -->
-            <div class="glass-card rounded-2xl p-4 flex-1">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <h3 class="text-sm font-bold text-white">全年 25,637.484 MWh 季節發電量結構分佈（AI 90m 風場推估）</h3>
-                <span class="text-[11px] font-mono text-amber-300">秋冬兩季合計貢獻 66.8%</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-                <div class="sm:col-span-5 h-40">
-                  <canvas id="generationDonutChart"></canvas>
-                </div>
-                <div class="sm:col-span-7 space-y-2 text-xs">
-                  <div class="flex items-center justify-between p-2 rounded-lg bg-slate-900/75">
-                    <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>冬季（12–2月）</span>
-                    <span class="font-mono font-bold text-cyan-300">9,690.97 MWh (37.8%)</span>
-                  </div>
-                  <div class="flex items-center justify-between p-2 rounded-lg bg-slate-900/75">
-                    <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>秋季（9–11月）</span>
-                    <span class="font-mono font-bold text-blue-300">7,434.87 MWh (29.0%)</span>
-                  </div>
-                  <div class="flex items-center justify-between p-2 rounded-lg bg-slate-900/75">
-                    <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>春季（3–5月）</span>
-                    <span class="font-mono font-bold text-indigo-300">5,178.77 MWh (20.2%)</span>
-                  </div>
-                  <div class="flex items-center justify-between p-2 rounded-lg bg-slate-900/75">
-                    <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>夏季（6–8月）</span>
-                    <span class="font-mono font-bold text-amber-300">3,332.87 MWh (13.0%)</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- 第 6 頁：Cp 分析：不同功率係數的互動圖表 -->
-    <!-- ===================================================================== -->
-    <section id="slide-6" class="slide-section" data-title="Cp 功率係數分析">
-      <div class="space-y-5">
-        <!-- 章節標題 -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-cyan-500/20 pb-3 stagger-1">
-          <div>
-            <div class="text-xs font-mono font-bold text-cyan-400 tracking-widest uppercase">CHAPTER 06 // POWER COEFFICIENT (Cp) SENSITIVITY</div>
-            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Cp 分析：不同功率係數的互動圖表與敏感度</h2>
-          </div>
-          <div class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold">
-            <i class="fa-solid fa-gauge-high mr-1"></i> 貝茲極限 Betz Limit：Cp ≤ 16/27 ≈ 0.593（基準評估採 Cp = 0.40）
-          </div>
-        </div>
-
-        <!-- 互動控制列：快速 Cp 情境檔位 + 自訂滑桿 -->
-        <div class="glass-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 stagger-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold text-slate-300 mr-1">快速切換 Cp 情境：</span>
-            <button onclick="setCpScenario(0.35)" id="cp-btn-0.35" class="cp-preset-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer">
-              保守運轉 Cp = 0.35
-            </button>
-            <button onclick="setCpScenario(0.40)" id="cp-btn-0.40" class="cp-preset-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-cyan-400 text-slate-950 border border-cyan-300 shadow-cyan-glow transition cursor-pointer">
-              研究基準 Cp = 0.40
-            </button>
-            <button onclick="setCpScenario(0.45)" id="cp-btn-0.45" class="cp-preset-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer">
-              高效率葉片 Cp = 0.45
-            </button>
-            <button onclick="setCpScenario(0.593)" id="cp-btn-0.593" class="cp-preset-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 transition cursor-pointer">
-              貝茲極限 Cp = 0.593
-            </button>
-          </div>
-
-          <div class="flex items-center gap-3 min-w-[260px]">
-            <span class="text-xs text-slate-300 whitespace-nowrap">自訂 Cp 微調：</span>
-            <input id="cpInteractiveSlider" type="range" min="0.30" max="0.593" step="0.005" value="0.40" class="cyber-slider flex-1">
-            <span id="cpInteractiveVal" class="font-mono text-base font-extrabold text-cyan-300 w-14 text-right">0.400</span>
-          </div>
-        </div>
-
-        <!-- 圖表與敏感度對照表 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 stagger-3">
-          <!-- 左側：功率曲線動態圖 -->
-          <div class="lg:col-span-7 glass-card rounded-2xl p-5">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="text-sm sm:text-base font-bold text-white">8 MW 風機不同風速下輸出功率曲線（Power Curve）</h3>
-              <span class="text-[11px] font-mono text-cyan-300">切入 3m/s｜切出 25m/s</span>
-            </div>
-            <div class="relative w-full h-[290px]">
-              <canvas id="cpPowerCurveChart"></canvas>
-            </div>
-          </div>
-
-          <!-- 右側：全年發電量敏感度即時結果卡與對照表 -->
-          <div class="lg:col-span-5 flex flex-col justify-between gap-4">
-            <!-- 即時推估年發電量顯示 -->
-            <div class="glass-card-amber rounded-2xl p-4">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-amber-300">目前選定 Cp 推估全年發電量</span>
-                <span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 text-[10px] font-bold">AI 90m 風場推估</span>
-              </div>
-              <div class="mt-1.5 flex items-baseline justify-between">
-                <div>
-                  <span id="cpDynamicAnnualMwh" class="font-mono text-3xl font-black text-white">25,637.484</span>
-                  <span class="font-mono text-sm text-amber-300 ml-1">MWh</span>
-                </div>
-                <div id="cpDeltaPercent" class="font-mono text-xs font-bold px-2 py-1 rounded bg-slate-900/80 text-cyan-300">
-                  基準值 (0.0%)
-                </div>
-              </div>
-              <div class="text-[11px] text-amber-100/85 mt-1.5">
-                到達 8 MW 額定滿載之臨界風速：<span id="cpRatedWindSpeed" class="font-mono font-bold text-cyan-300">11.57 m/s</span>
-              </div>
-            </div>
-
-            <!-- 敏感度對照表 -->
-            <div class="glass-card rounded-2xl p-4 flex-1">
-              <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2.5">Cp 參數情境敏感度對照表（基於 90m AI 風場）</h4>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                  <thead>
-                    <tr class="border-b border-slate-700 text-slate-400 font-mono">
-                      <th class="py-2">功率係數 Cp</th>
-                      <th class="py-2">滿載風速</th>
-                      <th class="py-2 text-right">推估年發電 (MWh)</th>
-                      <th class="py-2 text-right">相對基準</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-800/80 font-mono">
-                    <tr class="hover:bg-slate-800/40">
-                      <td class="py-2 text-slate-300">0.35 (保守)</td>
-                      <td class="py-2 text-slate-400">12.10 m/s</td>
-                      <td class="py-2 text-right text-slate-200">22,845.120</td>
-                      <td class="py-2 text-right text-rose-400">-10.9%</td>
-                    </tr>
-                    <tr class="bg-cyan-500/10 font-bold">
-                      <td class="py-2 text-cyan-300">0.40 (基準)</td>
-                      <td class="py-2 text-cyan-200">11.57 m/s</td>
-                      <td class="py-2 text-right text-amber-300">25,637.484</td>
-                      <td class="py-2 text-right text-cyan-300">0.0%</td>
-                    </tr>
-                    <tr class="hover:bg-slate-800/40">
-                      <td class="py-2 text-slate-300">0.45 (高效)</td>
-                      <td class="py-2 text-slate-400">11.12 m/s</td>
-                      <td class="py-2 text-right text-slate-200">28,195.630</td>
-                      <td class="py-2 text-right text-emerald-400">+10.0%</td>
-                    </tr>
-                    <tr class="hover:bg-slate-800/40">
-                      <td class="py-2 text-amber-300">0.593 (Betz)</td>
-                      <td class="py-2 text-slate-400">10.15 m/s</td>
-                      <td class="py-2 text-right text-amber-200">34,892.410</td>
-                      <td class="py-2 text-right text-amber-300">+36.1%</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-2">
-                註：當高風速時段觸及 8 MW 額定功率上限後受變槳控制限幅，故全年總發電量增幅略低於 Cp 線性比例。
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- 第 7 頁：高度比較：3 公尺與 90 公尺情境分析 -->
-    <!-- ===================================================================== -->
-    <section id="slide-7" class="slide-section" data-title="高度比較：3m vs 90m">
-      <div class="space-y-5">
-        <!-- 章節標題 -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-cyan-500/20 pb-3 stagger-1">
-          <div>
-            <div class="text-xs font-mono font-bold text-cyan-400 tracking-widest uppercase">CHAPTER 07 // VERTICAL WIND SHEAR & HEIGHT COMPARISON</div>
-            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">高度比較：3 公尺實測基準 vs 90 公尺 AI 推估情境</h2>
-          </div>
-          <div class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold">
-            <i class="fa-solid fa-arrows-up-down mr-1"></i> 垂直風切剖面：展示高度爬升與 v³ 能量躍升機制
-          </div>
-        </div>
-
-        <!-- 雙情境並列對比 + 垂直風剖面圖 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch stagger-2">
-          
-          <!-- 左側情境 A：3 公尺高度（觀測站實測基準） -->
-          <div class="lg:col-span-4 glass-card rounded-2xl p-5 border-t-4 border-t-cyan-400 flex flex-col justify-between space-y-4">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="px-2.5 py-1 rounded-md bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-xs font-extrabold">
-                  <i class="fa-solid fa-tower-observation mr-1"></i> 觀測站實測基準
-                </span>
-                <span class="font-mono text-xs text-slate-400">H = 3 m</span>
-              </div>
-              <h3 class="text-xl font-black text-white">3 公尺高度情境</h3>
-              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
-                直接採用公開氣象/海象觀測站 3 公尺高度實測風速序列，受海面波浪阻力與大氣邊界層摩擦影響顯著。
-              </p>
-            </div>
-
-            <div class="space-y-2.5 bg-slate-950/70 rounded-xl p-4 border border-cyan-500/20">
-              <div class="flex justify-between items-center">
-                <span class="text-xs text-slate-400">年平均風速（實測）</span>
-                <span class="font-mono text-lg font-extrabold text-cyan-300">5.68 m/s</span>
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-xs text-slate-400">有效發電時數佔比</span>
-                <span class="font-mono text-sm font-bold text-slate-200">74.2 %</span>
-              </div>
-              <div class="flex justify-between items-center pt-2 border-t border-slate-800">
-                <span class="text-xs text-slate-300 font-semibold">直接套用推算年發電</span>
-                <span class="font-mono text-lg font-extrabold text-slate-300">7,142.310 MWh</span>
-              </div>
-            </div>
-
-            <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-400/30 text-xs text-rose-200 leading-relaxed">
-              <i class="fa-solid fa-circle-xmark text-rose-400 mr-1"></i>
-              <strong>評估盲點：</strong>若未進行高度外推而直接以 3m 數據評估離岸風機，將低估逾 <span class="font-mono font-bold">72%</span> 之真實發電潛力，導致可行性誤判。
-            </div>
-          </div>
-
-          <!-- 中央：互動垂直風剖面圖 (3m 至 90m) -->
-          <div class="lg:col-span-4 glass-card rounded-2xl p-5 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <h3 class="text-sm font-bold text-white">垂直風速剖面示意 (3m → 90m)</h3>
-                <span class="text-[11px] font-mono text-cyan-300">風切指數 α</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mb-2">調整海面粗糙度/大氣穩定度（α 值），觀察 3m 至 90m 風速爬升曲線</p>
-              <div class="flex items-center gap-2 mb-2">
-                <span class="text-xs text-slate-300">風切指數 α：</span>
-                <input id="shearAlphaSlider" type="range" min="0.08" max="0.18" step="0.01" value="0.13" class="cyber-slider flex-1">
-                <span id="shearAlphaVal" class="font-mono text-xs font-bold text-amber-300 w-10 text-right">0.13</span>
-              </div>
-            </div>
-
-            <div class="relative w-full h-[230px]">
-              <canvas id="windShearChart"></canvas>
-            </div>
-
-            <div class="mt-2 text-[11px] text-center text-slate-400 font-mono">
-              公式：v(90m) = v(3m) × (90 / 3)<sup>α</sup> ＋ AI 修正項
-            </div>
-          </div>
-
-          <!-- 右側情境 B：90 公尺高度（AI 輔助估算輪轂風場） -->
-          <div class="lg:col-span-4 glass-card-amber rounded-2xl p-5 border-t-4 border-t-amber-400 flex flex-col justify-between space-y-4">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 text-xs font-black">
-                  <i class="fa-solid fa-robot mr-1"></i> AI 輔助估算資料
-                </span>
-                <span class="font-mono text-xs text-amber-300 font-bold">H = 90 m</span>
-              </div>
-              <h3 class="text-xl font-black text-amber-200">90 公尺高度情境</h3>
-              <p class="text-xs text-amber-100/90 mt-1.5 leading-relaxed">
-                透過 AI 輔助模型推估之 8 MW 風機輪轂高度風場（明確標示非測風塔直接實測），脫離海面強摩擦層，風速顯著增強。
-              </p>
-            </div>
-
-            <div class="space-y-2.5 bg-slate-950/80 rounded-xl p-4 border border-amber-400/35">
-              <div class="flex justify-between items-center">
-                <span class="text-xs text-amber-100/80">年平均風速（AI 推估）</span>
-                <span class="font-mono text-lg font-extrabold text-amber-300">8.98 m/s <span class="text-xs text-emerald-400">(+58%)</span></span>
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-xs text-amber-100/80">有效發電時數佔比</span>
-                <span class="font-mono text-sm font-bold text-white">92.6 %</span>
-              </div>
-              <div class="flex justify-between items-center pt-2 border-t border-amber-500/25">
-                <span class="text-xs text-amber-200 font-bold">AI 推估全年總發電量</span>
-                <span class="font-mono text-lg font-black text-amber-300">25,637.484 MWh</span>
-              </div>
-            </div>
-
-            <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-200 leading-relaxed">
-              <i class="fa-solid fa-arrow-trend-up text-emerald-400 mr-1"></i>
-              <strong>v³ 立方放大效應：</strong>風速提升 1.58 倍後，經由風速三次方物理定律放大，年發電量躍升為 3m 基準之 <span class="font-mono font-bold text-amber-300">3.59 倍</span>。
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- 第 8 頁：結論與未來研究 -->
-    <!-- ===================================================================== -->
-    <section id="slide-8" class="slide-section" data-title="結論與未來研究">
-      <div class="space-y-5">
-        <!-- 章節標題 -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-cyan-500/20 pb-3 stagger-1">
-          <div>
-            <div class="text-xs font-mono font-bold text-cyan-400 tracking-widest uppercase">CHAPTER 08 // CONCLUSIONS, LIMITATIONS & FUTURE WORK</div>
-            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">結論與未來研究：研究價值、限制與展望</h2>
-          </div>
-          <div class="px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-xs font-semibold">
-            <i class="fa-solid fa-graduation-cap mr-1"></i> 感謝各位評審委員聆聽與指導
-          </div>
-        </div>
-
-        <!-- 三欄結構：核心結論、研究限制（誠實透明）、未來研究方向 -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 stagger-2">
-          
-          <!-- 1. 核心研究結論 -->
-          <div class="glass-card rounded-2xl p-5 space-y-3.5 border-t-4 border-t-cyan-400">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-300">
-                <i class="fa-solid fa-award"></i>
-              </div>
-              <h3 class="text-lg font-bold text-white">核心研究結論</h3>
-            </div>
-
-            <ul class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-              <li class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-                <span class="text-cyan-300 font-bold block mb-0.5">1. 台中港秋冬高發電潛力確認</span>
-                2024–2025 年數據顯示秋冬受東北季風與海峽狹管效應驅動，貢獻全年約 66.8% 發電量，具備高度開發價值。
-              </li>
-              <li class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-                <span class="text-cyan-300 font-bold block mb-0.5">2. AI 推估成功補齊 90m 數據缺口</span>
-                在 90m 測風塔資料未公開限制下，以 3m 實測結合 AI 模型可合理還原輪轂風場，避免低估離岸風能效益。
-              </li>
-              <li class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/35">
-                <span class="text-amber-300 font-bold block mb-0.5">3. 單機量化效益顯著（AI 推估）</span>
-                8 MW 機組於基準條件（Cp=0.40）下，推估年發電量達 <span class="font-mono font-bold text-amber-300">25,637.484 MWh</span>，可支應約 6,104 戶家庭年用電並減碳 12,665 公噸。
-              </li>
-            </ul>
-          </div>
-
-          <!-- 2. 研究限制（學術誠信透明揭露） -->
-          <div class="glass-card-amber rounded-2xl p-5 space-y-3.5 border-t-4 border-t-amber-400">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-300">
-                <i class="fa-solid fa-scale-balanced"></i>
-              </div>
-              <h3 class="text-lg font-bold text-amber-200">研究限制（誠實透明揭露）</h3>
-            </div>
-
-            <ul class="space-y-3 text-xs sm:text-sm text-amber-100/90 leading-relaxed">
-              <li class="p-3 rounded-xl bg-slate-950/65 border border-amber-500/30">
-                <span class="text-amber-300 font-bold block mb-0.5">1. 90 公尺風場屬 AI 輔助推估</span>
-                因商業測風塔資料未公開，90m 風速序列係由 3m 觀測站實測值經 AI 模型推估所得，仍存在大氣穩定度變化之推估誤差空間。
-              </li>
-              <li class="p-3 rounded-xl bg-slate-950/65 border border-amber-500/30">
-                <span class="text-amber-300 font-bold block mb-0.5">2. 尚未計入風場尾流效應（Wake Effect）</span>
-                本模型以單一獨立 8 MW 風機為評估對象，未納入大型離岸風場多機陣列排列時上下游機組之尾流遮蔽損失。
-              </li>
-              <li class="p-3 rounded-xl bg-slate-950/65 border border-amber-500/30">
-                <span class="text-amber-300 font-bold block mb-0.5">3. 未扣除計畫性歲修與電網棄風折減</span>
-                計算結果為理論氣動併網發電量，尚未扣除海上定期維護停機時數與輸配電線損耗（約 5%–8%）。
-              </li>
-            </ul>
-          </div>
-
-          <!-- 3. 未來研究方向 -->
-          <div class="glass-card rounded-2xl p-5 space-y-3.5 border-t-4 border-t-blue-500">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-300">
-                <i class="fa-solid fa-rocket"></i>
-              </div>
-              <h3 class="text-lg font-bold text-white">未來研究與精進方向</h3>
-            </div>
-
-            <ul class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-              <li class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-                <span class="text-blue-300 font-bold block mb-0.5">1. 導入光達（LiDAR）短期實測校準</span>
-                未來可結合浮動式光達（Floating LiDAR）高空觀測資料進行遷移學習，進一步收斂 AI 90m 風場推估殘差。
-              </li>
-              <li class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-                <span class="text-blue-300 font-bold block mb-0.5">2. 整合 Jensen 尾流模型與陣列最佳化</span>
-                擴展至多機風場尺度，模擬不同風向角下之尾流折減與機組間距最佳化配置。
-              </li>
-              <li class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-                <span class="text-blue-300 font-bold block mb-0.5">3. 結合儲能系統與台電電網調度分析</span>
-                針對夏季離峰與冬季滿載之季節落差，評估搭配氫能或電化學儲能系統之平滑化供電效益。
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- 底部學術資料來源與換算參數說明區 -->
-        <div class="glass-card rounded-xl p-4 text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2 stagger-3">
-          <div>
-            <span class="text-slate-200 font-bold">【資料來源與換算參數說明】</span>
-            3m 基準風速：2024–2025 年台中港鄰近公開觀測站數據｜90m 輪轂風場與 25,637.484 MWh：本專題 AI 輔助推估模型產出｜家戶年用電基準：經濟部能源署每戶年均約 4,200 kWh｜電力排碳係數：0.494 kg CO₂e/kWh。
-          </div>
-          <button onclick="goToSlide(1)" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 font-bold whitespace-nowrap cursor-pointer">
-            <i class="fa-solid fa-rotate-left mr-1"></i> 返回首頁
-          </button>
-        </div>
-      </div>
-    </section>
-
   </main>
 
-  <!-- 底部固定浮動評審導覽列 -->
-  <nav id="bottomNavBar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[96%] max-w-[1280px] bg-[#071127]/90 backdrop-blur-xl border border-cyan-500/35 rounded-2xl shadow-2xl px-3 sm:px-5 py-2.5">
-    <!-- 頂部進度條 -->
-    <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mb-2">
-      <div id="navProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-amber-400 transition-all duration-300" style="width: 12.5%;"></div>
-    </div>
-
-    <div class="flex items-center justify-between gap-2">
-      <!-- 上一頁按鈕 -->
-      <button id="prevSlideBtn" onclick="prevSlide()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-600 text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 transition cursor-pointer shrink-0">
-        <i class="fa-solid fa-chevron-left text-cyan-400"></i>
-        <span class="hidden sm:inline">上一頁</span>
-      </button>
-
-      <!-- 中央 8 大章節快速跳轉膠囊按鈕 -->
-      <div class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-0.5 no-scrollbar">
-        <button onclick="goToSlide(1)" data-nav="1" class="nav-pill px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer bg-cyan-400 text-slate-950">1. 開場</button>
-        <button onclick="goToSlide(2)" data-nav="2" class="nav-pill px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer text-slate-300 hover:bg-slate-800">2. 背景目的</button>
-        <button onclick="goToSlide(3)" data-nav="3" class="nav-pill px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer text-slate-300 hover:bg-slate-800">3. 研究方法</button>
-        <button onclick="goToSlide(4)" data-nav="4" class="nav-pill px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer text-slate-300 hover:bg-slate-800">4. 風場分析</button>
-        <button onclick="goToSlide(5)" data-nav="5" class="nav-pill px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer text-amber-300 hover:bg-slate-800">5. 核心成果</button>
-        <button onclick="goToSlide(6)" data-nav="6" class="nav-pill px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer text-slate-300 hover:bg-slate-800">6. Cp 分析</button>
-        <button onclick="goToSlide(7)" data-nav="7" class="nav-pill px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer text-slate-300 hover:bg-slate-800">7. 高度比較</button>
-        <button onclick="goToSlide(8)" data-nav="8" class="nav-pill px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer text-slate-300 hover:bg-slate-800">8. 結論展望</button>
-      </div>
-
-      <!-- 頁碼與下一頁按鈕 -->
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="bottomPageText" class="hidden md:inline font-mono text-xs font-bold text-cyan-300 px-2">1/8</span>
-        <button id="nextSlideBtn" onclick="nextSlide()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-bold text-slate-950 flex items-center gap-1.5 transition cursor-pointer">
-          <span class="hidden sm:inline">下一頁</span>
-          <i class="fa-solid fa-chevron-right"></i>
-        </button>
-      </div>
-    </div>
+  <!-- 底部浮動評審導覽列 -->
+  <nav class="bottom-nav" aria-label="簡報章節導覽">
+    <button id="prevBtn" class="nav-arrow" type="button" title="上一頁 (←)">‹</button>
+    <div id="navPills" class="nav-pills"></div>
+    <button id="nextBtn" class="nav-arrow" type="button" title="下一頁 (→)">›</button>
   </nav>
 
-  <!-- ===================================================================== -->
-  <!-- JavaScript 互動引擎、Canvas 8 MW 風機動畫與 Chart.js 數據圖表 -->
-  <!-- ===================================================================== -->
   <script>
-    // =========================================================================
-    // 1. 全域簡報狀態與導覽控制系統
-    // =========================================================================
-    let currentSlide = 1;
-    const totalSlides = 8;
-    let isOverviewMode = false;
+    // 1. 簡報導覽與模式切換
+    const slides = Array.from(document.querySelectorAll('section.slide'));
+    const navPills = document.getElementById('navPills');
+    const slideCounter = document.getElementById('slideCounter');
+    const toggleModeBtn = document.getElementById('toggleModeBtn');
+    let currentIdx = 0;
 
-    // 物理常數 (8 MW 離岸風機基準)
-    const RHO = 1.225;          // 空氣密度 kg/m^3
-    const ROTOR_DIAMETER = 164; // 葉輪直徑 m
-    const SWEPT_AREA = Math.PI * Math.pow(ROTOR_DIAMETER / 2, 2); // ~21,124 m^2
-    const RATED_POWER_MW = 8.0; // 單機額定功率 8 MW
+    slides.forEach((sec, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-pill' + (idx === 0 ? ' active' : '');
+      btn.textContent = sec.dataset.title;
+      btn.onclick = () => goToSlide(idx);
+      navPills.appendChild(btn);
+    });
 
-    // 圖表實例儲存
-    let seasonChartInstance = null;
-    let donutChartInstance = null;
-    let cpChartInstance = null;
-    let shearChartInstance = null;
+    const pills = Array.from(document.querySelectorAll('.nav-pill'));
 
-    // 切換至指定投影片
-    function goToSlide(slideNum) {
-      if (slideNum < 1 || slideNum > totalSlides) return;
-      currentSlide = slideNum;
+    function goToSlide(idx) {
+      currentIdx = (idx + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === currentIdx));
+      pills.forEach((p, i) => p.classList.toggle('active', i === currentIdx));
+      slideCounter.textContent = `${currentIdx + 1} / ${slides.length}`;
+      pills[currentIdx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 
-      if (isOverviewMode) {
-        const target = document.getElementById(`slide-${slideNum}`);
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        updateNavUI();
-        return;
-      }
-
-      // 隱藏所有投影片並顯示目標投影片
-      document.querySelectorAll('.slide-section').forEach(sec => {
-        sec.classList.remove('active');
-      });
-      const activeSec = document.getElementById(`slide-${currentSlide}`);
-      if (activeSec) {
-        activeSec.classList.add('active');
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      updateNavUI();
-
-      // 進入特定頁面時觸發動態數字與圖表重繪
-      if (currentSlide === 5) {
-        animateCounter('coreMwhCounter', 25637.484, 3, 1100);
-      }
-      resizeAllCharts();
-    }
-
-    function nextSlide() {
-      if (currentSlide < totalSlides) goToSlide(currentSlide + 1);
-    }
-
-    function prevSlide() {
-      if (currentSlide > 1) goToSlide(currentSlide - 1);
-    }
-
-    // 切換簡報模式 / 全覽模式
-    function toggleOverviewMode() {
-      isOverviewMode = !isOverviewMode;
-      document.body.classList.toggle('overview-mode', isOverviewMode);
-      const label = document.getElementById('viewModeLabel');
-      if (isOverviewMode) {
-        label.textContent = '全覽模式';
-        animateCounter('coreMwhCounter', 25637.484, 3, 800);
+      if (!document.body.classList.contains('presentation-mode')) {
+        slides[currentIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        label.textContent = '簡報模式';
-        goToSlide(currentSlide);
-      }
-      setTimeout(resizeAllCharts, 150);
-    }
-
-    // 更新導覽列高亮與進度條
-    function updateNavUI() {
-      document.getElementById('topPageIndicator').textContent = currentSlide;
-      document.getElementById('bottomPageText').textContent = `${currentSlide}/${totalSlides}`;
-      document.getElementById('navProgressBar').style.width = `${(currentSlide / totalSlides) * 100}%`;
-
-      document.getElementById('prevSlideBtn').disabled = (currentSlide === 1 && !isOverviewMode);
-      document.getElementById('nextSlideBtn').disabled = (currentSlide === totalSlides && !isOverviewMode);
-
-      document.querySelectorAll('.nav-pill').forEach(btn => {
-        const navIdx = parseInt(btn.getAttribute('data-nav'), 10);
-        if (navIdx === currentSlide) {
-          btn.className = 'nav-pill px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer bg-cyan-400 text-slate-950 shadow-cyan-glow';
-        } else if (navIdx === 5) {
-          btn.className = 'nav-pill px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer text-amber-300 hover:bg-slate-800';
-        } else {
-          btn.className = 'nav-pill px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer text-slate-300 hover:bg-slate-800';
-        }
-      });
-    }
-
-    // 鍵盤方向鍵 / 空白鍵切換監聽
-    document.addEventListener('keydown', (e) => {
-      // 避免在拖曳滑桿時觸發翻頁
-      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
-        e.preventDefault();
-        nextSlide();
-      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-        e.preventDefault();
-        prevSlide();
-      } else if (e.key === ' ') {
-        e.preventDefault();
-        nextSlide();
-      }
-    });
-
-    // 動態數字跳動 (Count-up)
-    function animateCounter(elementId, targetValue, decimals = 3, duration = 1000) {
-      const el = document.getElementById(elementId);
-      if (!el) return;
-      const startTime = performance.now();
-      function update(now) {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const easeOut = 1 - Math.pow(1 - progress, 3);
-        const current = targetValue * easeOut;
-        el.textContent = current.toLocaleString('en-US', {
-          minimumFractionDigits: decimals,
-          maximumFractionDigits: decimals
-        });
-        if (progress < 1) {
-          requestAnimationFrame(update);
-        } else {
-          el.textContent = targetValue.toLocaleString('en-US', {
-            minimumFractionDigits: decimals,
-            maximumFractionDigits: decimals
-          });
-        }
-      }
-      requestAnimationFrame(update);
-    }
-
-    // 第 2 頁：三大研究問題卡片展開/收合
-    function toggleRQCard(idx) {
-      const detail = document.getElementById(`rq-detail-${idx}`);
-      const icon = document.getElementById(`rq-icon-${idx}`);
-      if (!detail) return;
-      detail.classList.toggle('hidden');
-      icon.classList.toggle('rotate-180');
-    }
-
-    // =========================================================================
-    // 2. Canvas 動態 8 MW 離岸風機與風場流線動畫 (第 1 頁 & 第 3 頁)
-    // =========================================================================
-    let heroWindSpeed = 10.5;
-    let heroBladeAngle = 0;
-    let wavePhase = 0;
-    const streamlines = Array.from({ length: 18 }, (_, i) => ({
-      x: Math.random() * 800,
-      y: 30 + (i * 16) % 260,
-      len: 45 + Math.random() * 65,
-      speedFactor: 0.7 + Math.random() * 0.6
-    }));
-
-    function calculateTurbinePowerMW(windSpeed, cp = 0.40) {
-      if (windSpeed < 3.0 || windSpeed > 25.0) return 0;
-      const rawWatts = 0.5 * RHO * SWEPT_AREA * Math.pow(windSpeed, 3) * cp;
-      const rawMW = rawWatts / 1e6;
-      return Math.min(rawMW, RATED_POWER_MW);
-    }
-
-    function drawTurbineScene(canvasId, windSpeed, angle, waveOffset, isMini = false) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas) return;
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
-        canvas.width = Math.floor(rect.width * dpr);
-        canvas.height = Math.floor(rect.height * dpr);
-      }
-
-      const ctx = canvas.getContext('2d');
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      const w = rect.width;
-      const h = rect.height;
-      ctx.clearRect(0, 0, w, h);
-
-      // 1. 遠景微光暈
-      const glowGrad = ctx.createRadialGradient(w * 0.52, h * 0.42, 10, w * 0.52, h * 0.42, w * 0.45);
-      glowGrad.addColorStop(0, 'rgba(0, 240, 255, 0.14)');
-      glowGrad.addColorStop(1, 'rgba(6, 13, 31, 0)');
-      ctx.fillStyle = glowGrad;
-      ctx.fillRect(0, 0, w, h);
-
-      // 2. 動態風場流線 (Wind Streamlines)
-      ctx.lineWidth = isMini ? 1.2 : 1.6;
-      streamlines.forEach((s) => {
-        s.x += (windSpeed * 0.45 + 1.2) * s.speedFactor;
-        if (s.x > w + 80) s.x = -s.len - 20;
-        const yPos = (s.y / 300) * (h * 0.72);
-        const grad = ctx.createLinearGradient(s.x, yPos, s.x + s.len, yPos);
-        grad.addColorStop(0, 'rgba(0, 240, 255, 0)');
-        grad.addColorStop(0.5, 'rgba(0, 240, 255, 0.35)');
-        grad.addColorStop(1, 'rgba(59, 130, 246, 0)');
-        ctx.strokeStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(s.x, yPos);
-        ctx.lineTo(s.x + s.len, yPos);
-        ctx.stroke();
-      });
-
-      // 3. 遠景陪襯風機 (增加離岸風場空間深度)
-      if (!isMini) {
-        drawSingleTurbine(ctx, w * 0.24, h * 0.78, h * 0.32, angle * 0.88 + 0.7, 0.42);
-        drawSingleTurbine(ctx, w * 0.80, h * 0.79, h * 0.28, angle * 0.92 + 1.9, 0.35);
-      }
-
-      // 4. 主角 8 MW 離岸風力發電機
-      const hubX = isMini ? w * 0.45 : w * 0.52;
-      const baseWaterY = h * 0.80;
-      const towerHeight = isMini ? h * 0.46 : h * 0.48;
-      drawSingleTurbine(ctx, hubX, baseWaterY, towerHeight, angle, 1.0);
-
-      // 5. 高度標尺線 (僅在主視覺顯示 90m 輪轂高度標示)
-      if (!isMini) {
-        const hubY = baseWaterY - towerHeight;
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(hubX + 18, hubY);
-        ctx.lineTo(hubX + 95, hubY);
-        ctx.moveTo(hubX + 18, baseWaterY);
-        ctx.lineTo(hubX + 95, baseWaterY);
-        ctx.stroke();
-
-        ctx.setLineDash([]);
-        ctx.beginPath();
-        ctx.moveTo(hubX + 85, hubY);
-        ctx.lineTo(hubX + 85, baseWaterY);
-        ctx.stroke();
-
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = 'bold 11px "JetBrains Mono", sans-serif';
-        ctx.fillText('Hub: 90m (AI推估)', hubX + 92, (hubY + baseWaterY) / 2 + 4);
-        ctx.restore();
-      }
-
-      // 6. 海平面與動態波浪
-      const seaGrad = ctx.createLinearGradient(0, baseWaterY - 4, 0, h);
-      seaGrad.addColorStop(0, 'rgba(14, 116, 144, 0.55)');
-      seaGrad.addColorStop(0.4, 'rgba(15, 42, 86, 0.88)');
-      seaGrad.addColorStop(1, 'rgba(6, 13, 31, 0.98)');
-      ctx.fillStyle = seaGrad;
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let x = 0; x <= w; x += 12) {
-        const y = baseWaterY + Math.sin(x * 0.025 + waveOffset) * 3.2 + Math.cos(x * 0.015 - waveOffset * 0.7) * 2;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fill();
-
-      // 海面亮線
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.55)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      for (let x = 0; x <= w; x += 12) {
-        const y = baseWaterY + Math.sin(x * 0.025 + waveOffset) * 3.2 + Math.cos(x * 0.015 - waveOffset * 0.7) * 2;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    function drawSingleTurbine(ctx, x, waterY, towerHeight, angle, alpha = 1.0) {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      const hubY = waterY - towerHeight;
-      const bladeLen = towerHeight * 0.72;
-
-      // 黃色單樁基礎 (Monopile Transition Piece)
-      const tpHeight = towerHeight * 0.16;
-      ctx.fillStyle = '#f59e0b';
-      ctx.beginPath();
-      ctx.moveTo(x - 6, waterY + 6);
-      ctx.lineTo(x + 6, waterY + 6);
-      ctx.lineTo(x + 5, waterY - tpHeight);
-      ctx.lineTo(x - 5, waterY - tpHeight);
-      ctx.closePath();
-      ctx.fill();
-
-      // 白色錐形塔筒
-      const towerGrad = ctx.createLinearGradient(x - 6, 0, x + 6, 0);
-      towerGrad.addColorStop(0, '#cbd5e1');
-      towerGrad.addColorStop(0.5, '#f8fafc');
-      towerGrad.addColorStop(1, '#94a3b8');
-      ctx.fillStyle = towerGrad;
-      ctx.beginPath();
-      ctx.moveTo(x - 5, waterY - tpHeight);
-      ctx.lineTo(x + 5, waterY - tpHeight);
-      ctx.lineTo(x + 2.6, hubY);
-      ctx.lineTo(x - 2.6, hubY);
-      ctx.closePath();
-      ctx.fill();
-
-      // 機艙 (Nacelle)
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath();
-      ctx.roundRect(x - 7, hubY - 5, 16, 9, 3);
-      ctx.fill();
-
-      // 三片氣動葉片
-      for (let i = 0; i < 3; i++) {
-        const theta = angle + (i * (Math.PI * 2)) / 3;
-        ctx.save();
-        ctx.translate(x, hubY);
-        ctx.rotate(theta);
-
-        const bladeGrad = ctx.createLinearGradient(0, 0, 0, -bladeLen);
-        bladeGrad.addColorStop(0, '#f8fafc');
-        bladeGrad.addColorStop(0.85, '#cbd5e1');
-        bladeGrad.addColorStop(1, '#00f0ff'); // 葉尖科技青色警示條
-
-        ctx.fillStyle = bladeGrad;
-        ctx.beginPath();
-        ctx.moveTo(-2.2, 0);
-        ctx.quadraticCurveTo(-3.6, -bladeLen * 0.28, -0.7, -bladeLen);
-        ctx.lineTo(0.7, -bladeLen);
-        ctx.quadraticCurveTo(1.8, -bladeLen * 0.28, 2.2, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // 輪轂整流罩 (Hub)
-      ctx.fillStyle = '#00f0ff';
-      ctx.beginPath();
-      ctx.arc(x, hubY, 4.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#060d1f';
-      ctx.beginPath();
-      ctx.arc(x, hubY, 1.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    // 動畫主迴圈
-    let simWindSpeed = 9.5;
-    let simBladeAngle = 0;
-
-    function animateTurbines() {
-      // 根據風速決定轉速 (切入 3m/s 至 切出 25m/s 才旋轉)
-      const heroOmega = (heroWindSpeed >= 3 && heroWindSpeed <= 25) ? (heroWindSpeed * 0.0045) : 0.002;
-      heroBladeAngle += heroOmega;
-      wavePhase += 0.04;
-
-      if (currentSlide === 1 || isOverviewMode) {
-        drawTurbineScene('heroTurbineCanvas', heroWindSpeed, heroBladeAngle, wavePhase, false);
-      }
-
-      const simOmega = (simWindSpeed >= 3 && simWindSpeed <= 25) ? (simWindSpeed * 0.005) : 0;
-      simBladeAngle += simOmega;
-      if (currentSlide === 3 || isOverviewMode) {
-        drawTurbineScene('miniTurbineCanvas', simWindSpeed, simBladeAngle, wavePhase, true);
-      }
-
-      requestAnimationFrame(animateTurbines);
-    }
-
-    // 第 1 頁主視覺風速滑桿監聽
-    document.getElementById('heroWindSlider').addEventListener('input', (e) => {
-      heroWindSpeed = parseFloat(e.target.value);
-      document.getElementById('heroWindVal').textContent = `${heroWindSpeed.toFixed(1)} m/s`;
-      const p = calculateTurbinePowerMW(heroWindSpeed, 0.40);
-      document.getElementById('heroLivePower').textContent = `${p.toFixed(2)} MW`;
-    });
-
-    // =========================================================================
-    // 3. 第 3 頁：物理公式互動模擬器更新邏輯
-    // =========================================================================
-    function updateFormulaSimulator() {
-      const v = parseFloat(document.getElementById('simWindSlider').value);
-      const cp = parseFloat(document.getElementById('simCpSlider').value);
-      simWindSpeed = v;
-
-      document.getElementById('simWindDisplay').textContent = `${v.toFixed(1)} m/s`;
-      document.getElementById('simCpDisplay').textContent = cp.toFixed(2);
-
-      // 判斷運轉區間
-      const badge = document.getElementById('simWindZoneBadge');
-      let rawMW = (0.5 * RHO * SWEPT_AREA * Math.pow(v, 3) * cp) / 1e6;
-      let actualMW = rawMW;
-
-      if (v < 3.0) {
-        actualMW = 0;
-        badge.textContent = '低於切入風速 (待機)';
-        badge.className = 'px-2 py-0.5 rounded bg-slate-700 text-slate-300 text-[11px] font-bold';
-      } else if (v > 25.0) {
-        actualMW = 0;
-        badge.textContent = '超過切出風速 (順槳停機)';
-        badge.className = 'px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 text-[11px] font-bold';
-      } else if (rawMW >= RATED_POWER_MW) {
-        actualMW = RATED_POWER_MW;
-        badge.textContent = '額定滿載區間 (8.0 MW)';
-        badge.className = 'px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 text-[11px] font-bold';
-      } else {
-        badge.textContent = '有效發電區間';
-        badge.className = 'px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[11px] font-bold';
-      }
-
-      document.getElementById('simRawPowerText').textContent = `${rawMW.toFixed(2)} MW`;
-      document.getElementById('simActualPowerText').textContent = `${actualMW.toFixed(2)} MW`;
-
-      document.getElementById('formulaLiveEquation').innerHTML = 
-        `P = 0.5 × 1.225 × 21,124 × (${v.toFixed(1)})³ × ${cp.toFixed(2)} = <span class="text-cyan-300 font-bold">${actualMW.toFixed(2)} MW</span>`;
-
-      // v^3 相對於 5 m/s 之倍數
-      const mult = Math.pow(v / 5.0, 3);
-      document.getElementById('vCubeMultiplier').textContent = `${mult.toFixed(2)}x`;
-      const barPct = Math.min((mult / 15.625) * 100, 100); // 12.5 m/s 為 15.625x
-      document.getElementById('vCubeBar').style.width = `${barPct}%`;
-    }
-
-    document.getElementById('simWindSlider').addEventListener('input', updateFormulaSimulator);
-    document.getElementById('simCpSlider').addEventListener('input', updateFormulaSimulator);
-
-    // =========================================================================
-    // 4. Chart.js 數據視覺化圖表初始化 (第 4、5、6、7 頁)
-    // =========================================================================
-    function initAllCharts() {
-      Chart.defaults.color = '#cbd5e1';
-      Chart.defaults.font.family = '"Noto Sans TC", "JetBrains Mono", sans-serif';
-
-      // --- 圖表 1 (第 4 頁)：2024–2025 四季風速變化 ---
-      const ctxSeason = document.getElementById('seasonWindChart');
-      if (ctxSeason) {
-        seasonChartInstance = new Chart(ctxSeason, {
-          type: 'bar',
-          data: {
-            labels: ['春季 (3–5月)', '夏季 (6–8月)', '秋季 (9–11月)', '冬季 (12–2月)'],
-            datasets: [
-              {
-                label: '2024 年度 90m 風速 (AI 推估)',
-                data: [8.0, 6.1, 10.1, 11.3],
-                backgroundColor: 'rgba(0, 240, 255, 0.72)',
-                borderColor: '#00f0ff',
-                borderWidth: 1.5,
-                borderRadius: 6
-              },
-              {
-                label: '2025 年度 90m 風速 (AI 推估)',
-                data: [8.2, 6.3, 10.3, 11.5],
-                backgroundColor: 'rgba(245, 158, 11, 0.75)',
-                borderColor: '#f59e0b',
-                borderWidth: 1.5,
-                borderRadius: 6
-              },
-              {
-                label: '3m 觀測站實測基準 (兩年平均)',
-                data: [5.1, 3.9, 6.4, 7.2],
-                type: 'line',
-                borderColor: '#60a5fa',
-                backgroundColor: '#60a5fa',
-                borderWidth: 2.5,
-                pointRadius: 5,
-                tension: 0.3
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
-              tooltip: {
-                backgroundColor: 'rgba(6, 13, 31, 0.95)',
-                borderColor: 'rgba(0, 240, 255, 0.4)',
-                borderWidth: 1,
-                callbacks: {
-                  label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y} m/s`
-                }
-              }
-            },
-            scales: {
-              y: {
-                beginAtZero: true,
-                max: 14,
-                grid: { color: 'rgba(148, 163, 184, 0.12)' },
-                title: { display: true, text: '平均風速 (m/s)', color: '#94a3b8' }
-              },
-              x: {
-                grid: { display: false }
-              }
-            }
-          }
-        });
-      }
-
-      // --- 圖表 2 (第 5 頁)：全年 25,637.484 MWh 季節貢獻環形圖 ---
-      const ctxDonut = document.getElementById('generationDonutChart');
-      if (ctxDonut) {
-        donutChartInstance = new Chart(ctxDonut, {
-          type: 'doughnut',
-          data: {
-            labels: ['冬季 (37.8%)', '秋季 (29.0%)', '春季 (20.2%)', '夏季 (13.0%)'],
-            datasets: [{
-              data: [9690.97, 7434.87, 5178.77, 3332.87],
-              backgroundColor: ['#00f0ff', '#3b82f6', '#818cf8', '#f59e0b'],
-              borderColor: '#09152e',
-              borderWidth: 3,
-              hoverOffset: 6
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '64%',
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: 'rgba(6, 13, 31, 0.95)',
-                callbacks: {
-                  label: (ctx) => `${ctx.label}: ${ctx.parsed.toLocaleString()} MWh (AI推估)`
-                }
-              }
-            }
-          }
-        });
-      }
-
-      // --- 圖表 3 (第 6 頁)：Cp 互動功率曲線圖 ---
-      const ctxCp = document.getElementById('cpPowerCurveChart');
-      if (ctxCp) {
-        const windBins = Array.from({ length: 27 }, (_, i) => i); // 0 to 26 m/s
-        const baseCurve = windBins.map(v => calculateTurbinePowerMW(v, 0.40));
-        const activeCurve = windBins.map(v => calculateTurbinePowerMW(v, 0.40));
-
-        cpChartInstance = new Chart(ctxCp, {
-          type: 'line',
-          data: {
-            labels: windBins.map(v => `${v}`),
-            datasets: [
-              {
-                label: '目前選定 Cp 功率曲線 (MW)',
-                data: activeCurve,
-                borderColor: '#00f0ff',
-                backgroundColor: 'rgba(0, 240, 255, 0.16)',
-                borderWidth: 3,
-                fill: true,
-                pointRadius: 2.5,
-                tension: 0.25
-              },
-              {
-                label: '研究基準 Cp = 0.40 對照線',
-                data: baseCurve,
-                borderColor: '#f59e0b',
-                borderDash: [5, 5],
-                borderWidth: 2,
-                pointRadius: 0,
-                tension: 0.25
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { position: 'top', labels: { usePointStyle: true, font: { size: 11 } } },
-              tooltip: {
-                backgroundColor: 'rgba(6, 13, 31, 0.95)',
-                callbacks: {
-                  title: (items) => `90m 風速: ${items[0].label} m/s`,
-                  label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)} MW`
-                }
-              }
-            },
-            scales: {
-              y: {
-                beginAtZero: true,
-                max: 9,
-                grid: { color: 'rgba(148, 163, 184, 0.12)' },
-                title: { display: true, text: '輸出功率 (MW)', color: '#94a3b8' }
-              },
-              x: {
-                grid: { color: 'rgba(148, 163, 184, 0.06)' },
-                title: { display: true, text: '風速 v (m/s)', color: '#94a3b8' }
-              }
-            }
-          }
-        });
-      }
-
-      // --- 圖表 4 (第 7 頁)：垂直風剖面曲線圖 (3m 至 90m) ---
-      const ctxShear = document.getElementById('windShearChart');
-      if (ctxShear) {
-        const heights = [3, 10, 20, 30, 45, 60, 75, 90];
-        const speeds = computeShearProfile(0.13, heights);
-
-        shearChartInstance = new Chart(ctxShear, {
-          type: 'line',
-          data: {
-            labels: heights.map(h => `${h} m`),
-            datasets: [{
-              label: '垂直風速剖面 (m/s)',
-              data: speeds,
-              borderColor: '#f59e0b',
-              backgroundColor: 'rgba(245, 158, 11, 0.18)',
-              borderWidth: 3,
-              fill: true,
-              pointBackgroundColor: heights.map(h => h === 3 ? '#00f0ff' : (h === 90 ? '#f59e0b' : '#ffffff')),
-              pointRadius: heights.map(h => (h === 3 || h === 90) ? 6 : 3),
-              tension: 0.35
-            }]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: 'rgba(6, 13, 31, 0.95)',
-                callbacks: {
-                  label: (ctx) => {
-                    const h = ctx.label;
-                    const tag = h === '3 m' ? ' (觀測站實測基準)' : (h === '90 m' ? ' (AI 推估輪轂高度)' : '');
-                    return `風速: ${ctx.parsed.x.toFixed(2)} m/s${tag}`;
-                  }
-                }
-              }
-            },
-            scales: {
-              x: {
-                min: 4,
-                max: 11,
-                grid: { color: 'rgba(148, 163, 184, 0.12)' },
-                title: { display: true, text: '平均風速 (m/s)', color: '#94a3b8', font: { size: 11 } }
-              },
-              y: {
-                reverse: true,
-                grid: { color: 'rgba(148, 163, 184, 0.08)' }
-              }
-            }
-          }
-        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
 
-    function resizeAllCharts() {
-      if (seasonChartInstance) seasonChartInstance.resize();
-      if (donutChartInstance) donutChartInstance.resize();
-      if (cpChartInstance) cpChartInstance.resize();
-      if (shearChartInstance) shearChartInstance.resize();
-    }
+    document.getElementById('prevBtn').onclick = () => goToSlide(currentIdx - 1);
+    document.getElementById('nextBtn').onclick = () => goToSlide(currentIdx + 1);
 
-    // 第 4 頁年份切換互動
-    function updateSeasonChartMode(mode) {
-      if (!seasonChartInstance) return;
-      ['both', '2024', '2025'].forEach(m => {
-        const btn = document.getElementById(`btn-season-${m}`);
-        if (m === mode) {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-400 text-slate-950 transition cursor-pointer';
-        } else {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer';
-        }
-      });
-
-      seasonChartInstance.data.datasets[0].hidden = (mode === '2025');
-      seasonChartInstance.data.datasets[1].hidden = (mode === '2024');
-      seasonChartInstance.update();
-    }
-
-    // 第 6 頁 Cp 情境互動更新
-    function setCpScenario(cpVal) {
-      document.getElementById('cpInteractiveSlider').value = cpVal;
-      updateCpChartAndStats(cpVal);
-
-      // 更新按鈕高亮
-      document.querySelectorAll('.cp-preset-btn').forEach(btn => {
-        btn.classList.remove('bg-cyan-400', 'text-slate-950', 'shadow-cyan-glow');
-        btn.classList.add('bg-slate-800', 'text-slate-200');
-      });
-      const activeBtn = document.getElementById(`cp-btn-${cpVal}`);
-      if (activeBtn) {
-        activeBtn.classList.remove('bg-slate-800', 'text-slate-200');
-        activeBtn.classList.add('bg-cyan-400', 'text-slate-950', 'shadow-cyan-glow');
-      }
-    }
-
-    function updateCpChartAndStats(cpVal) {
-      document.getElementById('cpInteractiveVal').textContent = cpVal.toFixed(3);
-
-      // 計算滿載臨界風速 v_rated = ((2 * P_rated) / (rho * A * Cp))^(1/3)
-      const vRated = Math.pow((2 * RATED_POWER_MW * 1e6) / (RHO * SWEPT_AREA * cpVal), 1 / 3);
-      document.getElementById('cpRatedWindSpeed').textContent = `${vRated.toFixed(2)} m/s`;
-
-      // 推估年發電量敏感度模型 (於 Cp=0.40 精確對齊 25,637.484 MWh，並反映高風速限幅折減)
-      const baseAnnual = 25637.484;
-      const ratio = cpVal / 0.40;
-      const effectiveMultiplier = Math.pow(ratio, 0.89); // 考慮額定 8 MW 上限截斷效應
-      const estimatedMwh = baseAnnual * effectiveMultiplier;
-      const deltaPct = ((estimatedMwh - baseAnnual) / baseAnnual) * 100;
-
-      document.getElementById('cpDynamicAnnualMwh').textContent = estimatedMwh.toLocaleString('en-US', {
-        minimumFractionDigits: 3,
-        maximumFractionDigits: 3
-      });
-
-      const deltaEl = document.getElementById('cpDeltaPercent');
-      if (Math.abs(deltaPct) < 0.05) {
-        deltaEl.textContent = '基準值 (0.0%)';
-        deltaEl.className = 'font-mono text-xs font-bold px-2 py-1 rounded bg-slate-900/80 text-cyan-300';
-      } else if (deltaPct > 0) {
-        deltaEl.textContent = `+${deltaPct.toFixed(1)}% 增益`;
-        deltaEl.className = 'font-mono text-xs font-bold px-2 py-1 rounded bg-emerald-500/20 text-emerald-300';
-      } else {
-        deltaEl.textContent = `${deltaPct.toFixed(1)}% 減少`;
-        deltaEl.className = 'font-mono text-xs font-bold px-2 py-1 rounded bg-rose-500/20 text-rose-300';
-      }
-
-      if (cpChartInstance) {
-        const windBins = Array.from({ length: 27 }, (_, i) => i);
-        cpChartInstance.data.datasets[0].data = windBins.map(v => calculateTurbinePowerMW(v, cpVal));
-        cpChartInstance.update('none');
-      }
-    }
-
-    document.getElementById('cpInteractiveSlider').addEventListener('input', (e) => {
-      const val = parseFloat(e.target.value);
-      updateCpChartAndStats(val);
-    });
-
-    // 第 7 頁垂直風剖面計算與滑桿監聽
-    function computeShearProfile(alpha, heights) {
-      const v3 = 5.68; // 3m 實測基準年均風速
-      return heights.map(h => {
-        if (h === 3) return v3;
-        // 冪次律結合 AI 修正比例，確保 alpha=0.13 時 90m 對齊 8.98 m/s
-        const raw = v3 * Math.pow(h / 3, alpha);
-        const aiScale = 8.98 / (v3 * Math.pow(90 / 3, 0.13));
-        return raw * (1 + (aiScale - 1) * ((h - 3) / 87));
-      });
-    }
-
-    document.getElementById('shearAlphaSlider').addEventListener('input', (e) => {
-      const alpha = parseFloat(e.target.value);
-      document.getElementById('shearAlphaVal').textContent = alpha.toFixed(2);
-      if (shearChartInstance) {
-        const heights = [3, 10, 20, 30, 45, 60, 75, 90];
-        shearChartInstance.data.datasets[0].data = computeShearProfile(alpha, heights);
-        shearChartInstance.update('none');
-      }
-    });
-
-    // =========================================================================
-    // 5. 視窗載入初始化
-    // =========================================================================
-    window.onload = function () {
-      initAllCharts();
-      updateFormulaSimulator();
-      updateNavUI();
-      animateTurbines();
+    toggleModeBtn.onclick = () => {
+      const isPres = document.body.classList.toggle('presentation-mode');
+      toggleModeBtn.textContent = isPres ? '全覽模式' : '簡報模式';
+      if (isPres) goToSlide(currentIdx);
     };
 
-    window.addEventListener('resize', () => {
-      resizeAllCharts();
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goToSlide(currentIdx + 1);
+      if (e.key === 'ArrowLeft') goToSlide(currentIdx - 1);
+    });
+
+    // 2. 第1頁：8 MW 離岸風機 Canvas 動畫與互動
+    const canvas = document.getElementById('turbineCanvas');
+    const ctx = canvas.getContext('2d');
+    const heroWindSlider = document.getElementById('heroWindSlider');
+    const heroWindVal = document.getElementById('heroWindVal');
+    const heroPowerVal = document.getElementById('heroPowerVal');
+    const heroStatusVal = document.getElementById('heroStatusVal');
+
+    let windSpeed = 9.2;
+    let angle = 0;
+    const particles = Array.from({ length: 22 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * 230 + 15,
+      len: Math.random() * 35 + 20,
+      speed: Math.random() * 0.6 + 0.7
+    }));
+
+    function calcTurbinePower(v) {
+      if (v < 3 || v > 25) return 0;
+      if (v >= 12.5) return 8.0;
+      return Math.min(8.0, 8.0 * Math.pow((v - 3) / (12.5 - 3), 2.3));
+    }
+
+    function updateHeroUI() {
+      windSpeed = parseFloat(heroWindSlider.value);
+      heroWindVal.textContent = `${windSpeed.toFixed(1)} m/s`;
+      const p = calcTurbinePower(windSpeed);
+      heroPowerVal.textContent = `${p.toFixed(2)} MW`;
+      if (windSpeed < 3) {
+        heroStatusVal.textContent = '低於切入風速（待機）';
+        heroStatusVal.style.color = '#94a3b8';
+      } else if (windSpeed > 25) {
+        heroStatusVal.textContent = '超過切出風速（保護停機）';
+        heroStatusVal.style.color = '#f87171';
+      } else if (windSpeed >= 12.5) {
+        heroStatusVal.textContent = '滿載額定輸出（8 MW）';
+        heroStatusVal.style.color = '#fbbf24';
+      } else {
+        heroStatusVal.textContent = '正常併網發電';
+        heroStatusVal.style.color = '#34d399';
+      }
+    }
+
+    heroWindSlider.addEventListener('input', updateHeroUI);
+    updateHeroUI();
+
+    function drawScene() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 風場流線
+      const flowFactor = (windSpeed >= 3 && windSpeed <= 25) ? windSpeed * 0.35 : 0.4;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.lineWidth = 1.5;
+      particles.forEach((pt) => {
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+        ctx.lineTo(pt.x + pt.len, pt.y);
+        ctx.stroke();
+        pt.x += flowFactor * pt.speed;
+        if (pt.x > canvas.width) pt.x = -pt.len;
+      });
+
+      // 海平面與離岸基礎
+      ctx.fillStyle = '#071936';
+      ctx.fillRect(0, 255, canvas.width, 55);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 255);
+      ctx.lineTo(canvas.width, 255);
+      ctx.stroke();
+
+      const cx = canvas.width * 0.5;
+      const hubY = 128;
+
+      // 黃色離岸套管基礎
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(cx - 9, 232, 18, 25);
+
+      // 白色塔架
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(cx - 7, 232);
+      ctx.lineTo(cx + 7, 232);
+      ctx.lineTo(cx + 4, hubY);
+      ctx.lineTo(cx - 4, hubY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 三片葉片旋轉
+      const omega = (windSpeed >= 3 && windSpeed <= 25) ? windSpeed * 0.0055 : 0.001;
+      angle += omega;
+
+      ctx.save();
+      ctx.translate(cx, hubY);
+      ctx.rotate(angle);
+      for (let i = 0; i < 3; i++) {
+        ctx.rotate((Math.PI * 2) / 3);
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(0, -3);
+        ctx.lineTo(96, -1.2);
+        ctx.lineTo(96, 1.2);
+        ctx.lineTo(0, 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 機艙輪轂中心
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(cx, hubY, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      requestAnimationFrame(drawScene);
+    }
+    drawScene();
+
+    // 3. 第3頁：公式模擬器
+    const mWindSlider = document.getElementById('mWindSlider');
+    const mCpSlider = document.getElementById('mCpSlider');
+    const mWindVal = document.getElementById('mWindVal');
+    const mCpVal = document.getElementById('mCpVal');
+    const mCalcPower = document.getElementById('mCalcPower');
+    const mCapNote = document.getElementById('mCapNote');
+
+    function updateFormulaCalc() {
+      const v = parseFloat(mWindSlider.value);
+      const cp = parseFloat(mCpSlider.value);
+      mWindVal.textContent = `${v.toFixed(1)} m/s`;
+      mCpVal.textContent = cp.toFixed(2);
+
+      const rho = 1.225;
+      const area = 21124; // D = 164m
+      const rawMW = (0.5 * rho * area * Math.pow(v, 3) * cp) / 1e6;
+      const actualMW = Math.min(8.0, rawMW);
+
+      mCalcPower.textContent = `${actualMW.toFixed(2)} MW`;
+      if (rawMW > 8.0) {
+        mCapNote.textContent = `理論風能 ${rawMW.toFixed(2)} MW，已啟動變槳限功保護維持 8.00 MW`;
+        mCapNote.style.color = '#fbbf24';
+      } else {
+        mCapNote.textContent = '處於三次方能量爬升區間（未達 8.00 MW 額定上限）';
+        mCapNote.style.color = '#34d399';
+      }
+    }
+
+    mWindSlider.addEventListener('input', updateFormulaCalc);
+    mCpSlider.addEventListener('input', updateFormulaCalc);
+    updateFormulaCalc();
+
+    // 4. 第4頁：季節風速切換
+    const windData = {
+      avg: [
+        { label: '春季 (3-5月)', val: 8.6 },
+        { label: '夏季 (6-8月)', val: 6.9 },
+        { label: '秋季 (9-11月)', val: 10.4 },
+        { label: '冬季 (12-2月)', val: 11.8 }
+      ],
+      '2024': [
+        { label: '春季 (3-5月)', val: 8.5 },
+        { label: '夏季 (6-8月)', val: 6.8 },
+        { label: '秋季 (9-11月)', val: 10.6 },
+        { label: '冬季 (12-2月)', val: 11.9 }
+      ],
+      '2025': [
+        { label: '春季 (3-5月)', val: 8.7 },
+        { label: '夏季 (6-8月)', val: 7.0 },
+        { label: '秋季 (9-11月)', val: 10.2 },
+        { label: '冬季 (12-2月)', val: 11.7 }
+      ]
+    };
+
+    const seasonBars = document.getElementById('seasonBars');
+
+    function setWindYear(key, btnEl) {
+      if (btnEl) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+      seasonBars.innerHTML = windData[key].map(item => {
+        const pct = Math.min(100, (item.val / 14) * 100).toFixed(1);
+        return `
+          <div class="bar-row">
+            <span>${item.label}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+            <strong style="color:#38bdf8;">${item.val.toFixed(1)} m/s</strong>
+          </div>
+        `;
+      }).join('');
+    }
+    setWindYear('avg');
+
+    // 5. 第6頁：Cp 互動敏感度
+    const cpPageSlider = document.getElementById('cpPageSlider');
+    const cpPageVal = document.getElementById('cpPageVal');
+    const cpAnnualMwh = document.getElementById('cpAnnualMwh');
+    const cpDiffPct = document.getElementById('cpDiffPct');
+    const baseMwh = 25637.484;
+    const baseCp = 0.42;
+
+    cpPageSlider.addEventListener('input', () => {
+      const cp = parseFloat(cpPageSlider.value);
+      const ratio = cp / baseCp;
+      const estMwh = baseMwh * ratio;
+      const diff = (ratio - 1) * 100;
+
+      cpPageVal.textContent = cp === baseCp ? `${cp.toFixed(2)}（基準情境）` : cp.toFixed(2);
+      cpAnnualMwh.textContent = `${estMwh.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} MWh`;
+      cpDiffPct.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(1)} %`;
+      cpDiffPct.style.color = diff >= 0 ? '#34d399' : '#f87171';
     });
   </script>
 </body>
